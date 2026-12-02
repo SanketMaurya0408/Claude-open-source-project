@@ -24,7 +24,7 @@
     "simulate:cognition": "tsx scripts/simulate-cognition.ts",
     "electron": "electron .",
     "app": "npm run build && electron .",
-    "dist": "npm run build && npm run build:launcher && electron-builder --win nsis portable && node scripts/write-checksums.mjs release",
+    "dist": "npm run build && npm run build:launcher && electron-builder --win nsis portable --publish never && node scripts/write-checksums.mjs release",
     "dist:public": "node scripts/dist-public.mjs",
     "build:launcher": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-launcher.ps1",
     "test:characters": "node --import tsx --test tests/characters.test.ts",

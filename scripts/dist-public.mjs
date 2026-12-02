@@ -11,7 +11,7 @@ const env = { ...process.env, VITE_MYRAA_PUBLIC: "1" };
 const steps = [
   "npm run build",
   "npm run build:launcher",
-  "npx electron-builder --config electron-builder.public.yml --win nsis portable",
+  "npx electron-builder --config electron-builder.public.yml --win nsis portable --publish never",
   "node scripts/write-checksums.mjs release-public",
 ];
 

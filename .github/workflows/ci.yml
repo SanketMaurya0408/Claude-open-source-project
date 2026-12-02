@@ -59,7 +59,7 @@ jobs:
         run: |
           $env:VITE_MYRAA_PUBLIC = "1"
           npm run build
-          npx electron-builder --config electron-builder.public.yml --win dir
+          npx electron-builder --config electron-builder.public.yml --win dir --publish never
 
       - name: Upload Windows v2.1.0 release artifacts
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
