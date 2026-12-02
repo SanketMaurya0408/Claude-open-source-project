@@ -1157,6 +1157,7 @@ export class MyraaRuntime {
 
   shutdown(): void {
     for (const timer of this.timers) clearInterval(timer);
+    this.confirmations.cancelAll();
     this.utilities.dispose();
     disposePersistentSpeechWorker();
     void this.tasks.flush();

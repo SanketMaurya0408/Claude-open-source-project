@@ -33,6 +33,8 @@ test("cancellation propagates to every descendant and aborts signals", async () 
   // A child created from a cancelled scope is born cancelled.
   assert.equal(task.child("late").cancelled, true);
   assert.equal(root.cancelled, false);
+  // Awaiting a non-cancelled sleep keeps the event loop alive on Node 22+ until completion.
+  await root.child("short-sleep").sleep(15);
 });
 
 test("task store enforces transitions and marks live sessions interrupted after a crash", async () => {
@@ -154,6 +156,10 @@ test("confirmation broker resolves once, expires and cancels with the task", asy
   const cancelled = broker.request({ taskId: "t3", capability: "RUN_COMMAND", title: "", description: "", details: {}, allowRemember: false }, { signal: controller.signal });
   controller.abort();
   assert.equal((await cancelled.answer).via, "cancel");
+
+  const preAborted = broker.request({ taskId: "t4", capability: "RUN_COMMAND", title: "", description: "", details: {}, allowRemember: false }, { signal: AbortSignal.abort() });
+  assert.deepEqual(await preAborted.answer, { approved: false, via: "cancel" });
+  assert.equal(broker.list().length, 0);
 });
 
 test("redaction removes secrets from text and structured data", () => {

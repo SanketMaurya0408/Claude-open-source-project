@@ -125,10 +125,21 @@ export class CancellationScope {
 
   /** Cancellable sleep. */
   sleep(ms: number): Promise<void> {
-    return this.race(new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, Math.max(0, ms));
-      timer.unref?.();
-    }));
+    if (this.cancelReason !== null) {
+      return Promise.reject(new CancelledError(this.cancelReason));
+    }
+    let timer: NodeJS.Timeout | undefined;
+    let unsubscribe: () => void = () => {};
+    return new Promise<void>((resolve, reject) => {
+      timer = setTimeout(() => {
+        unsubscribe();
+        resolve();
+      }, Math.max(0, ms));
+      unsubscribe = this.onCancel((reason) => {
+        if (timer) clearTimeout(timer);
+        reject(new CancelledError(reason));
+      });
+    });
   }
 }
 

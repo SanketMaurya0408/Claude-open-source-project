@@ -31,7 +31,8 @@ export interface ConfirmationAnswer {
 interface Pending {
   request: ConfirmationRequest;
   resolve: (answer: ConfirmationAnswer) => void;
-  timer: NodeJS.Timeout;
+  timer: NodeJS.Timeout | null;
+  cleanup: () => void;
 }
 
 export class ConfirmationBroker {
@@ -49,11 +50,22 @@ export class ConfirmationBroker {
       createdAt: new Date(created).toISOString(),
       expiresAt: new Date(created + timeoutMs).toISOString(),
     };
+    if (options.signal?.aborted) {
+      appEvents.publish("confirmation.requested", request);
+      appEvents.publish("confirmation.resolved", { id: request.id, approved: false, via: "cancel", taskId: request.taskId });
+      return { request, answer: Promise.resolve({ approved: false, via: "cancel" }) };
+    }
     const answer = new Promise<ConfirmationAnswer>((resolve) => {
+      const onAbort = () => this.resolve(request.id, { approved: false, via: "cancel" });
+      // Keep the timeout timer ref'd so awaiting answer keeps Node 22+ event loop alive until settled.
       const timer = setTimeout(() => this.resolve(request.id, { approved: false, via: "timeout" }), timeoutMs);
-      timer.unref?.();
-      this.pending.set(request.id, { request, resolve, timer });
-      options.signal?.addEventListener("abort", () => this.resolve(request.id, { approved: false, via: "cancel" }), { once: true });
+      options.signal?.addEventListener("abort", onAbort, { once: true });
+      this.pending.set(request.id, {
+        request,
+        resolve,
+        timer,
+        cleanup: () => options.signal?.removeEventListener("abort", onAbort),
+      });
     });
     appEvents.publish("confirmation.requested", request);
     return { request, answer };
@@ -63,7 +75,8 @@ export class ConfirmationBroker {
     const pending = this.pending.get(id);
     if (!pending) return false;
     this.pending.delete(id);
-    clearTimeout(pending.timer);
+    if (pending.timer) clearTimeout(pending.timer);
+    pending.cleanup();
     pending.resolve(answer);
     appEvents.publish("confirmation.resolved", { id, approved: answer.approved, via: answer.via, taskId: pending.request.taskId });
     return true;
