@@ -1,60 +1,111 @@
-# Speed 2.1.0 â€” Source Code & Developer Guide
+# Unknown AI (Speed 2.1.0) — Desktop Companion & Developer Guide
 
-Speed (MYRAA Core) is a local-first Windows desktop AI assistant and 3D companion combining a **Stark Arc Reactor HUD** & **3D MMD/PMX character stage**, **multi-provider AI routing** (Local Ollama, Google Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, Anthropic), **sentence-streamed offline voice & SSE typed chat** (`LocalVoiceBridge` + persistent Windows SAPI worker + optional `whisper-cli` + automatic privacy-filtered on-demand screen vision), and a **permission-checked Python desktop agent** (89 Windows tools).
-
----
-
-## What Is Excluded by Design
-
-- **No bundled API keys.** Every user supplies their own key(s) or runs completely offline with **Ollama**; secrets are encrypted per Windows user via DPAPI in `%APPDATA%\Speed` (`MYRAA_DATA_DIR`), never embedded in builds.
-- **No third-party MMD models in public builds (`dist:public`).** Import any `.pmx` or `.zip` archive via first-run onboarding or **Settings â†’ Character â†’ Character Studio**.
-- **No external Whisper weights bundled.** Windows SAPI synthesis/dictation works out of the box; users can optionally point **Settings â†’ Voice â†’ Whisper CLI binary / model file** to local `whisper-cli.exe` and GGML `.bin` files.
+**Unknown AI** (Speed / MYRAA Core) is a local-first Windows desktop AI assistant and 3D companion combining a **Stark Arc Reactor HUD** & **3D MMD/PMX character stage**, an **interactive always-on-top desktop mini companion**, **multi-provider AI routing** (Local Ollama, Google Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, Anthropic), **sentence-streamed offline voice & SSE typed chat** (`LocalVoiceBridge` + persistent Windows SAPI worker + optional `whisper-cli` + privacy-filtered on-demand screen vision), and a **permission-checked Python desktop agent** (89 Windows tools).
 
 ---
 
-## Requirements
+## Quick Start: Download ZIP & Run in VS Code
 
-- Windows 10 or Windows 11 (64-bit)
-- Node.js 22+
-- Python 3.13 (`desktop_agent/.venv` or system Python with `desktop_agent/requirements.txt`)
-- Optional for 100% offline inference: [Ollama](https://ollama.com) with a local model (e.g. `qwen3.5:4b`)
+### 1. Prerequisites
+
+- **Windows 10 or Windows 11 (64-bit)** (required for the Win32 overlay companion, DPAPI secret storage, and Windows UI Automation agent)
+- **Node.js 22+** (includes `npm`)
+- **Python 3.11+ / 3.13** (with `pip`, used by `desktop_agent/`)
+- *(Optional)* **[Ollama](https://ollama.com)** if you want 100% offline AI with no API keys
+- *(Optional)* **Tesseract OCR** only if you want legacy OCR text-reading fallback
 
 ---
 
-## Run & Verify in Development
+### 2. Download & Install Dependencies
 
-```powershell
-npm install
-pip install -r desktop_agent/requirements.txt
-npm run dev
-```
+1. On GitHub, click **Code → Download ZIP** (or `git clone`), then extract the ZIP (e.g. `Claude-open-source-project-main`).
+2. Open **VS Code** → **File → Open Folder…** → select the extracted project folder.
+3. Open the VS Code terminal (**`Ctrl + ~`** or **Terminal → New Terminal**).
+   - *Tip (Windows PowerShell):* If `npm` fails with a script execution policy error, switch the terminal profile to **Command Prompt (`cmd`)** or run:
+     ```powershell
+     Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+     ```
+4. Install Node dependencies:
+   ```powershell
+   npm install
+   ```
+5. Create a Python virtual environment inside `desktop_agent/.venv` and install the Python desktop agent packages:
+   ```powershell
+   python -m venv desktop_agent\.venv
+   desktop_agent\.venv\Scripts\python.exe -m pip install -r desktop_agent\requirements.txt
+   ```
+   *(Calling `desktop_agent\.venv\Scripts\python.exe` directly avoids PowerShell activation policy issues, and `server.ts` automatically detects `desktop_agent\.venv\Scripts\python.exe` on startup.)*
+6. *(Optional)* Copy `.env.example` to `.env` if you want environment overrides — **not required**, because you can enter API keys or choose local Ollama inside the app UI.
 
-Open `http://localhost:3000` in Chrome, or launch the full desktop shell:
+---
+
+### 3. Run Inside VS Code
+
+#### Option A — Full Desktop App + Mini Companion (Recommended)
 
 ```powershell
 npm run app
 ```
 
-### Verification Commands
+- Builds `dist/` (`vite build` + `dist/server.cjs`) and launches Electron with the main window, system tray, and desktop mini companion overlay.
+
+#### Option B — Web / Browser Dev Mode (Hot-Reload UI)
+
+```powershell
+npm run dev
+```
+
+- Starts the backend + Vite dev server on **`http://localhost:3000`**.
+- Open `http://localhost:3000` in Chrome/Edge or VS Code's Simple Browser.
+- *(Note: web-only mode runs the Core orb, Chat, 3D stage, and Agent; the always-on-top **desktop mini companion** requires Electron via Option A or Option C.)*
+
+#### Option C — Double-Click Launchers (`Run-Unknown-AI.bat` / `Run-Unknown-AI.vbs`)
+
+Because GitHub source downloads do **not** pre-package `dist/`, run this once in the VS Code terminal first:
+
+```powershell
+npm run build
+```
+
+After `npm run build` finishes, you can double-click `Run-Unknown-AI.bat` (with console) or `Run-Unknown-AI.vbs` (silent background launch) directly from File Explorer or VS Code.
+
+---
+
+### 4. First-Run Setup
+
+1. **AI Provider / Key:** No API keys are shipped in this repository. First-run onboarding prompts you to enter an API key (Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, or Anthropic) or unlock offline with **Ollama**. Secrets are stored encrypted per Windows user via DPAPI under `%APPDATA%\Speed`.
+2. **3D Character Model:** Third-party `.pmx` models are not bundled on GitHub. In onboarding or **Character Studio**, click **Import my character** and choose any `.pmx`, `.zip`, or character folder you have on your PC.
+
+---
+
+## What Is Excluded by Design
+
+- **No bundled API keys.** Users supply their own provider keys or run offline with **Ollama**.
+- **No third-party MMD models in source/public builds (`dist:public`).** Models imported locally stay private inside `%APPDATA%\Speed\characters`.
+- **No external Whisper weights bundled.** Windows SAPI synthesis/dictation works out of the box; optional local `whisper-cli.exe` and GGML `.bin` models can be configured in **Settings → Voice**.
+
+---
+
+## Verification Commands
 
 | Script | Coverage |
 |---|---|
 | `npm run lint` | Full strict TypeScript check across frontend and backend (`tsc --noEmit`) |
 | `npm test` | `lint`, core/security/voice unit & integration tests (`test:agent`), `test:characters`, `test:python` |
-| `npm run test:all` | Full 48-suite regression suite including installer PE & `SHA256SUMS.txt` verification |
-| `npm run test:smoke` | Launches real Electron + Chromium preload bridge + Node backend + FastAPI desktop agent + SAPI loopback probe |
-| `node scripts/smoke-stack.mjs --packaged` | Launches built `release/win-unpacked/Speed.exe` against a clean empty `--user-data-dir` |
+| `npm run test:all` | Full regression suite across `tests/`, `cognition/tests/`, and `api_hub/tests/` |
+| `npm run test:smoke` | Launches Electron + Chromium preload bridge + Node backend + FastAPI desktop agent + SAPI loopback probe |
+| `node scripts/smoke-stack.mjs --packaged` | Launches built `release/win-unpacked/Speed.exe` against an isolated `--user-data-dir` |
 
 ---
 
-## Build Installers
+## Build Standalone Windows Installers (`.exe`)
 
-1. Rebuild the PyInstaller desktop agent (when modifying `desktop_agent/`):
+1. Rebuild the PyInstaller desktop agent (needed when packaging standalone builds or after editing `desktop_agent/`):
    ```powershell
-   pip install pyinstaller
-   pyinstaller --noconfirm desktop_agent.spec --distpath agent_dist
+   desktop_agent\.venv\Scripts\python.exe -m pip install pyinstaller
+   desktop_agent\.venv\Scripts\python.exe -m PyInstaller --noconfirm desktop_agent.spec --distpath agent_dist
    ```
-2. Build owner installers (`release/Speed-Setup-2.1.0.exe`, `release/Speed-Portable-2.1.0.exe`, `release/SHA256SUMS.txt`):
+2. Build installers (`release/Speed-Setup-2.1.0.exe`, `release/Speed-Portable-2.1.0.exe`, `release/SHA256SUMS.txt`):
    ```powershell
    npm run dist
    ```
@@ -63,7 +114,7 @@ npm run app
    npm run dist:public
    ```
 
-When installing unsigned local builds on Windows 10/11, verify installer integrity against `release/SHA256SUMS.txt` (`Get-FileHash`) before bypassing Windows Defender SmartScreen.
+When installing unsigned local builds on Windows 10/11, verify installer integrity against `release/SHA256SUMS.txt` (`Get-FileHash`).
 
 ---
 
@@ -71,14 +122,15 @@ When installing unsigned local builds on Windows 10/11, verify installer integri
 
 | Path | Purpose |
 |---|---|
-| `src/` | React 19 UI, Stark Arc Reactor (`JarvisArcReactor`), 3D Three.js/MMD engine, Settings |
-| `electron/` | Desktop shell (`main.cjs`), preload IPC, tray/background voice worker, C# launcher |
+| `src/` | React 19 UI, Stark Arc Reactor (`JarvisArcReactor`), 3D Three.js/MMD engine, companion renderer, Settings |
+| `electron/` | Desktop shell (`main.cjs`), desktop companion overlay (`companion.cjs`, `companionPlanner.cjs`), Win32 FFI helpers (`win32.cjs`), tray/voice worker, C# launcher |
 | `server.ts`, `runtime/` | Express + `/live` WebSocket server, multi-provider onboarding & runtime |
-| `voice/` | `LocalVoiceBridge` (offline/multi-provider voice, Windows SAPI, Whisper CLI, SAPI loopback) |
+| `voice/` | `LocalVoiceBridge` (offline/multi-provider voice, Windows SAPI, Whisper CLI) |
 | `models/` | Unified provider adapters (`gemini`, `local`, `groq`, `nvidia`, `huggingface`, `openai`, `anthropic`) |
 | `agent/`, `cognition/`, `permissions/` | DAG planner, self-recovery, memory stores, capability/approval gates |
 | `desktop_agent/` | Python FastAPI Windows UIA & input automation server (89 tools) |
-| `tests/`, `scripts/` | Unit, integration, character, smoke, checksum, and build tooling |
+| `tests/`, `scripts/`, `tools/` | Unit, integration, companion, character, smoke, checksum, and 3D import tooling |
+| `Run-Unknown-AI.bat`, `Run-Unknown-AI.vbs` | Convenience Windows launchers after `npm run build` |
 
 ---
 
