@@ -1,6 +1,6 @@
 # Unknown AI (Speed 2.1.0) — Desktop Companion & Developer Guide
 
-**Unknown AI** (Speed / MYRAA Core) is a local-first Windows desktop AI assistant and 3D companion combining a **Stark Arc Reactor HUD** & **3D MMD/PMX character stage**, an **interactive always-on-top desktop mini companion**, **multi-provider AI routing** (Local Ollama, Google Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, Anthropic), **sentence-streamed offline voice & SSE typed chat** (`LocalVoiceBridge` + persistent Windows SAPI worker + optional `whisper-cli` + privacy-filtered on-demand screen vision), and a **permission-checked Python desktop agent** (89 Windows tools).
+**Unknown AI**  is a local-first Windows desktop AI assistant and 3D companion combining a **Stark Arc Reactor HUD** & **3D MMD/PMX character stage**, an **interactive always-on-top desktop mini companion**, **multi-provider AI routing** (Local Ollama, Google Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, Anthropic), **sentence-streamed offline voice & SSE typed chat** (`LocalVoiceBridge` + persistent Windows SAPI worker + optional `whisper-cli` + privacy-filtered on-demand screen vision), and a **permission-checked Python desktop agent** (89 Windows tools).
 
 ---
 
