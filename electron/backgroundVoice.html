@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mr. Friday Background Voice Worker</title>
+</head>
+<body style="background: transparent;">
+  <script type="module">
+    // Background audio worker script running with backgroundThrottling: false
+    // Handles continuous wake-word listening independent of dashboard visibility.
+
+    const bridge = window.fridayVoiceBridge;
+
+    // Load sound effects
+    const audioWake = new Audio();
+    audioWake.src = 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAAAAAACAgICAgICAgICAgICA';
+
+    let voiceState = "DISABLED";
+    let isListening = false;
+    let wakePhrase = "Hey Friday";
+    let sensitivity = 0.65;
+    let selectedMicId = "";
+    let alwaysListen = true;
+    let availableMics = [];
+
+    const isElectronRuntime = /\bElectron\//i.test(navigator.userAgent);
+    let recognition = null;
+    let recognitionActive = false;
+    // Open-source Electron lacks Chromium Google Speech API keys, so enable local VAD+STT immediately in Electron.
+    let offlineFallbackActive = isElectronRuntime || !('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) || !navigator.onLine;
+    let offlineSttInFlight = false;
+    let lastWakeTime = 0;
+    const debounceMs = 2500;
+
+    let mediaStream = null;
+    let audioContext = null;
+    let outputAudioCtx = null;
+
+    // 16kHz rolling pre-roll + speech accumulator for offline STT fallback
+    const SAMPLE_RATE = 16000;
+    const MAX_PREROLL_BYTES = 9600; // 300ms @ 16kHz Int16
+    const MAX_SPEECH_BYTES = 256000; // 8s @ 16kHz Int16
+    const MIN_SPEECH_BYTES = 9600;
+    const SILENCE_HANG_MS = 700;
+    let offlineSpeaking = false;
+    let offlineLastSpeechAt = 0;
+    let offlineChunks = [];
+    let offlineBytes = 0;
+
+    function resetOfflineAudio() {
+      offlineSpeaking = false;
+      offlineLastSpeechAt = 0;
+      offlineChunks = [];
+      offlineBytes = 0;
+    }
+
+    function floatToInt16Buffer(float32) {
+      const buf = new ArrayBuffer(float32.length * 2);
+      const view = new DataView(buf);
+      for (let i = 0; i < float32.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32[i]));
+        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Uint8Array(buf);
+    }
+
+    function encodeChunksBase64(chunks, totalBytes) {
+      const merged = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        merged.set(chunk, offset);
+        offset += chunk.length;
+      }
+      let bin = "";
+      for (let i = 0; i < merged.length; i++) bin += String.fromCharCode(merged[i]);
+      return btoa(bin);
+    }
+
+    function computeVadThreshold() {
+      // Sensitivity 0 (strict) .. 1 (loose) -> threshold 0.028 down to 0.010
+      const clamped = Math.max(0, Math.min(1, Number(sensitivity) || 0.65));
+      return 0.028 - clamped * 0.018;
+    }
+
+    async function handleTranscript(transcript, isFinal) {
+      const trimmed = (transcript || "").trim();
+      if (!trimmed) return;
+      const now = Date.now();
+
+      if (voiceState === "IDLE_LISTENING" || voiceState === "FOLLOW_UP_LISTENING") {
+        const match = matchWake(trimmed);
+        if (match && match.matched && (now - lastWakeTime > debounceMs)) {
+          lastWakeTime = now;
+          console.log(`[BackgroundWorker] Wake detected! Transcript: "${trimmed}"`);
+          setState("WAKE_DETECTED", "Wake word detected");
+
+          if (match.type === "are_you_listening") {
+            await handleAreYouListening();
+            return;
+          }
+
+          if (match.remaining && match.remaining.length > 2) {
+            await executeCommand(match.remaining);
+            return;
+          }
+
+          setState("ACKNOWLEDGING", "Standalone wake acknowledged");
+          setState("CAPTURING_COMMAND", "Listening for command");
+          return;
+        }
+      } else if (voiceState === "CAPTURING_COMMAND") {
+        if (isFinal && trimmed.length > 1) {
+          console.log(`[BackgroundWorker] Command captured: "${trimmed}"`);
+          if (trimmed.toLowerCase().includes("are you listening")) {
+            await handleAreYouListening();
+            return;
+          }
+          await executeCommand(trimmed);
+          return;
+        }
+      }
+    }
+
+    async function flushOfflineSpeech() {
+      if (offlineSttInFlight || offlineBytes < MIN_SPEECH_BYTES || !isListening) {
+        resetOfflineAudio();
+        return;
+      }
+      const chunks = offlineChunks;
+      const totalBytes = offlineBytes;
+      resetOfflineAudio();
+      offlineSttInFlight = true;
+      const serverOrigin = bridge?.serverOrigin || window.location.origin || 'http://127.0.0.1:3000';
+      try {
+        const audioBase64 = encodeChunksBase64(chunks, totalBytes);
+        const res = await fetch(`${serverOrigin}/api/voice/local/stt-test`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(bridge?.internalToken ? { 'x-myraa-internal-token': bridge.internalToken } : {}),
+          },
+          body: JSON.stringify({ audioBase64, sampleRate: audioContext?.sampleRate || SAMPLE_RATE })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.transcript) {
+            await handleTranscript(data.transcript, true);
+          }
+        }
+      } catch (err) {
+        console.warn("[BackgroundWorker] Offline STT request failed:", err);
+      } finally {
+        offlineSttInFlight = false;
+      }
+    }
+
+    function setState(newState, reason) {
+      if (voiceState === newState) return;
+      const prev = voiceState;
+      voiceState = newState;
+      isListening = (voiceState === "IDLE_LISTENING" || voiceState === "CAPTURING_COMMAND" || voiceState === "FOLLOW_UP_LISTENING");
+
+      console.log(`[BackgroundWorker] State: ${prev} -> ${newState} (${reason || "normal"})`);
+
+      if (bridge?.sendStateChange) {
+        bridge.sendStateChange({
+          previousState: prev,
+          currentState: newState,
+          reason,
+          timestamp: Date.now()
+        });
+      }
+    }
+
+    function normalizePhrase(text) {
+      return (text || "")
+        .toLowerCase()
+        .replace(/[^\w\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function matchWake(text) {
+      const normInput = normalizePhrase(text);
+      const normWake = normalizePhrase(wakePhrase);
+      if (!normWake || !normInput) return null;
+      const coreName = normWake.replace(/^(?:hey|ok|hi)\s+/, "").trim();
+
+      // Check special query: "<Name>, are you listening?"
+      if ((coreName && normInput.includes(`${coreName} are you listening`)) || normInput === "are you listening") {
+        return { matched: true, type: "are_you_listening", remaining: "" };
+      }
+
+      if (normInput === normWake) {
+        return { matched: true, type: "wake", remaining: "" };
+      }
+
+      if (normInput.startsWith(normWake + " ") || normInput.startsWith(normWake)) {
+        const remainder = normInput.slice(normWake.length).trim();
+        return { matched: true, type: "command", remaining: remainder };
+      }
+
+      const idx = normInput.indexOf(normWake);
+      if (idx !== -1) {
+        const remainder = normInput.slice(idx + normWake.length).trim();
+        return { matched: true, type: "command", remaining: remainder };
+      }
+
+      return null;
+    }
+
+    async function speak(text) {
+      const serverOrigin = bridge?.serverOrigin || window.location.origin || 'http://127.0.0.1:3000';
+      const noBrowserVoices = !('speechSynthesis' in window) || window.speechSynthesis.getVoices().length === 0;
+      if (offlineFallbackActive || !navigator.onLine || noBrowserVoices) {
+        try {
+          const res = await fetch(`${serverOrigin}/api/voice/local/test`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(bridge?.internalToken ? { 'x-myraa-internal-token': bridge.internalToken } : {}),
+            },
+            body: JSON.stringify({ text })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.audioBase64) {
+              const bin = atob(data.audioBase64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx && pcm.length > 0) {
+                outputAudioCtx = outputAudioCtx || new AudioCtx({ sampleRate: data.sampleRate || 24000 });
+                if (outputAudioCtx.state === "suspended") await outputAudioCtx.resume().catch(() => {});
+                const buf = outputAudioCtx.createBuffer(1, pcm.length, data.sampleRate || 24000);
+                const ch = buf.getChannelData(0);
+                for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+                await new Promise((resolve) => {
+                  const src = outputAudioCtx.createBufferSource();
+                  src.buffer = buf;
+                  src.connect(outputAudioCtx.destination);
+                  src.onended = () => resolve();
+                  src.start();
+                });
+                return;
+              }
+            }
+          }
+        } catch {
+          /* fall back to Web SpeechSynthesis below */
+        }
+      }
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window)) return resolve();
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.rate = 1.05;
+        utt.pitch = 0.95;
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v => /natural|david|george|zira/i.test(v.name)) || voices[0];
+        if (preferred) utt.voice = preferred;
+        utt.onend = () => resolve();
+        utt.onerror = () => resolve();
+        window.speechSynthesis.speak(utt);
+      });
+    }
+
+    async function handleAreYouListening() {
+      setState("ACKNOWLEDGING", "Responding to are-you-listening check");
+      setState("SPEAKING_RESPONSE", "Speaking listening confirmation");
+      await speak("Yes, sir. I'm listening. How can I help you?");
+      setState("FOLLOW_UP_LISTENING", "Waiting for command after check");
+    }
+
+    async function executeCommand(command) {
+      setState("PROCESSING_COMMAND", "Parsing command");
+      setState("EXECUTING_TASK", "Executing task in backend");
+
+      const serverOrigin = bridge?.serverOrigin || window.location.origin || 'http://127.0.0.1:3000';
+
+      try {
+        let ack = `Executing your command, sir.`;
+        let requiresFollowUp = false;
+
+        // Try /api/voice/command first
+        try {
+          const res = await fetch(`${serverOrigin}/api/voice/command`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.speechAck) ack = data.speechAck;
+            if (data.requiresFollowUp) requiresFollowUp = true;
+          } else {
+            // Fall back to /api/tasks
+            await fetch(`${serverOrigin}/api/tasks`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ goal: command, origin: 'voice' })
+            });
+            if (/open/i.test(command)) ack = `Opening ${command.replace(/open\s+/i, '')}, sir.`;
+            else if (/play|youtube/i.test(command)) ack = `Playing that for you now, sir.`;
+            else if (/check|diagnostic|ram|cpu/i.test(command)) ack = `Checking system diagnostics, sir.`;
+          }
+        } catch {
+          // Fall back to /api/tasks
+          await fetch(`${serverOrigin}/api/tasks`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ goal: command, origin: 'voice' })
+          });
+          if (/open/i.test(command)) ack = `Opening ${command.replace(/open\s+/i, '')}, sir.`;
+          else if (/play|youtube/i.test(command)) ack = `Playing that for you now, sir.`;
+          else if (/check|diagnostic|ram|cpu/i.test(command)) ack = `Checking system diagnostics, sir.`;
+        }
+
+        setState("SPEAKING_RESPONSE", "Acknowledging execution");
+        await speak(ack);
+
+        setState("FOLLOW_UP_LISTENING", "Ready for follow-up");
+        setTimeout(() => {
+          if (voiceState === "FOLLOW_UP_LISTENING") {
+            setState("IDLE_LISTENING", "Returned to idle");
+          }
+        }, requiresFollowUp ? 8000 : 6000);
+      } catch (err) {
+        console.warn("[BackgroundWorker] Task dispatch error:", err);
+        await speak("I encountered a problem dispatching that command, sir.");
+        setState("RETURNING_TO_IDLE", "Error recovery");
+        setTimeout(() => setState("IDLE_LISTENING", "Idle after error"), 500);
+      }
+    }
+
+    function initRecognition() {
+      if (isElectronRuntime) return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        console.warn("[BackgroundWorker] Web Speech API not supported in this runtime.");
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+      recognition.lang = 'en-IN'; // Robust support for English, Hindi loan words, and Hinglish
+
+      recognition.onresult = async (event) => {
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const res = event.results[i];
+          const transcript = res[0]?.transcript?.trim() || "";
+          if (!transcript) continue;
+          await handleTranscript(transcript, Boolean(res.isFinal));
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "network" || e.error === "service-not-allowed") {
+          if (!offlineFallbackActive) {
+            console.log(`[BackgroundWorker] Enabling offline local STT fallback (${e.error}).`);
+            offlineFallbackActive = true;
+          }
+          stopRecognition();
+        } else if (e.error !== "no-speech" && e.error !== "aborted") {
+          console.warn("[BackgroundWorker] Recognition error:", e.error);
+        }
+      };
+
+      recognition.onend = () => {
+        recognitionActive = false;
+        if (isListening && !offlineFallbackActive && navigator.onLine) {
+          setTimeout(startRecognition, 300);
+        }
+      };
+    }
+
+    function startRecognition() {
+      if (offlineFallbackActive || !recognition || recognitionActive) return;
+      try {
+        recognition.start();
+        recognitionActive = true;
+      } catch (e) {
+        // already active
+      }
+    }
+
+    function stopRecognition() {
+      if (!recognition || !recognitionActive) return;
+      try {
+        recognition.stop();
+        recognitionActive = false;
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    async function refreshMicrophones() {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        availableMics = devices
+          .filter(d => d.kind === 'audioinput')
+          .map((d, index) => ({
+            deviceId: d.deviceId,
+            label: d.label || `Microphone ${index + 1}`,
+            groupId: d.groupId,
+            isDefault: d.deviceId === 'default' || index === 0
+          }));
+        if (bridge?.sendMicsUpdated) {
+          bridge.sendMicsUpdated(availableMics);
+        }
+      } catch (e) {}
+    }
+
+    async function startMicStream() {
+      try {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+        }
+        const constraints = {
+          audio: selectedMicId ? { deviceId: { exact: selectedMicId } } : true,
+          video: false
+        };
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx({ sampleRate: 16000 });
+        const src = audioContext.createMediaStreamSource(mediaStream);
+        const proc = audioContext.createScriptProcessor(512, 1, 1);
+        proc.onaudioprocess = (event) => {
+          if (!isListening || !offlineFallbackActive || offlineSttInFlight) return;
+          if (voiceState === "SPEAKING_RESPONSE" || voiceState === "ACKNOWLEDGING") return;
+          const samples = event.inputBuffer.getChannelData(0);
+          let sumSq = 0;
+          for (let i = 0; i < samples.length; i++) sumSq += samples[i] * samples[i];
+          const rms = Math.sqrt(sumSq / Math.max(1, samples.length));
+          const pcmBytes = floatToInt16Buffer(samples);
+          const now = Date.now();
+
+          if (offlineBytes + pcmBytes.length <= MAX_SPEECH_BYTES) {
+            offlineChunks.push(pcmBytes);
+            offlineBytes += pcmBytes.length;
+          }
+
+          if (rms >= computeVadThreshold()) {
+            offlineSpeaking = true;
+            offlineLastSpeechAt = now;
+          } else if (!offlineSpeaking) {
+            while (offlineBytes > MAX_PREROLL_BYTES && offlineChunks.length > 1) {
+              const dropped = offlineChunks.shift();
+              if (dropped) offlineBytes -= dropped.length;
+            }
+          }
+
+          if (offlineSpeaking && (now - offlineLastSpeechAt >= SILENCE_HANG_MS || offlineBytes >= MAX_SPEECH_BYTES)) {
+            void flushOfflineSpeech();
+          }
+        };
+        src.connect(proc);
+        proc.connect(audioContext.destination);
+      } catch (e) {
+        console.warn("[BackgroundWorker] Audio stream fallback:", e);
+      }
+    }
+
+    async function startListening() {
+      await refreshMicrophones();
+      await startMicStream();
+      startRecognition();
+      setState("IDLE_LISTENING", "Background listening started");
+    }
+
+    function stopListening() {
+      stopRecognition();
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioContext && audioContext.state !== "closed") {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      setState("DISABLED", "Background listening stopped");
+    }
+
+    // Connect IPC listeners from Main process
+    if (bridge?.onCommand) {
+      bridge.onCommand('voice:start-listening', () => startListening());
+      bridge.onCommand('voice:stop-listening', () => stopListening());
+      bridge.onCommand('voice:pause', () => {
+        stopRecognition();
+        setState("DISABLED", "Paused");
+      });
+      bridge.onCommand('voice:resume', () => {
+        startRecognition();
+        setState("IDLE_LISTENING", "Resumed");
+      });
+      bridge.onCommand('voice:select-mic', (deviceId) => {
+        selectedMicId = deviceId || "";
+        resetOfflineAudio();
+        if (isListening) void startMicStream();
+      });
+      bridge.onCommand('voice:set-wake-phrase', (phrase) => {
+        wakePhrase = (phrase || "Hey Friday").trim() || "Hey Friday";
+      });
+      bridge.onCommand('voice:set-always-listen', (val) => {
+        alwaysListen = Boolean(val);
+      });
+      bridge.onCommand('voice:set-sensitivity', (val) => {
+        const n = Number(val);
+        if (Number.isFinite(n)) sensitivity = n > 1 ? Math.min(1, n / 100) : Math.max(0, n);
+      });
+      bridge.onCommand('voice:set-enabled', (val) => {
+        if (val) {
+          if (!isListening) void startListening();
+        } else {
+          stopListening();
+        }
+      });
+    }
+
+    // Auto-reconnection on device changes
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.ondevicechange = async () => {
+        console.log("[BackgroundWorker] Device change detected. Refreshing mics...");
+        await refreshMicrophones();
+        if (isListening) await startMicStream();
+      };
+    }
+
+    // Auto-boot worker
+    initRecognition();
+    startListening();
+  </script>
+</body>
+</html>

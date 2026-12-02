@@ -1,0 +1,72 @@
+name: Speed CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python test and packager dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r desktop_agent/requirements.txt pyinstaller
+
+      - name: Build frozen Python desktop agent
+        run: pyinstaller --noconfirm desktop_agent.spec --distpath agent_dist
+
+      - name: Run type-check, core, character, and Python tests
+        env:
+          MYRAA_PYTHON: python
+        run: npm test
+
+      - name: Build production bundles and Windows installers
+        run: npm run dist
+
+      - name: Run full test suite
+        env:
+          MYRAA_PYTHON: python
+        run: npm run test:all
+
+      - name: Smoke-test dev and packaged Electron stacks
+        run: |
+          npm run test:smoke
+          node scripts/smoke-stack.mjs --packaged
+
+      - name: Validate public installer packaging
+        run: |
+          $env:VITE_MYRAA_PUBLIC = "1"
+          npm run build
+          npx electron-builder --config electron-builder.public.yml --win dir
+
+      - name: Upload Windows v2.1.0 release artifacts
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: speed-windows-v2
+          path: |
+            release/Speed-Setup-*.exe
+            release/Speed-Portable-*.exe
+            release/SHA256SUMS.txt

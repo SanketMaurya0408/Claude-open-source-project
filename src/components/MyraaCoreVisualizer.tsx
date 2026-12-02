@@ -1,0 +1,275 @@
+/**
+ * MYRAA's holographic stage.
+ *
+ * Composites:
+ *   - Ambient backdrop glow (CSS)
+ *   - Jarvis Arc Reactor Core (Futuristic audio-reactive holographic HUD)
+ *   - OR 3D character (MyraaCharacter)
+ *   - Foreground holographic particles (2D canvas)
+ */
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { MyraaAudioSession, LiveState } from "../lib/audio";
+import { MyraaCharacter } from "../character/MyraaCharacter";
+import { JarvisArcReactor } from "./jarvis/JarvisArcReactor";
+import type { CharacterActivity } from "../character/behaviour/behaviours";
+
+export type MyraaEmotion =
+  | "idle"
+  | "happy"
+  | "excited"
+  | "curious"
+  | "thinking"
+  | "proud"
+  | "sad"
+  | "confused"
+  | "surprised"
+  | "embarrassed"
+  | "playful";
+
+interface MyraaCoreVisualizerProps {
+  session: MyraaAudioSession | null;
+  state: LiveState;
+  themeColor: string;
+  activeEmotion?: MyraaEmotion;
+  characterState: "idle" | "thinking" | "talking";
+  /** Reflected material highlights, mapped from the user setting (0..2). */
+  reflectionStrength?: number;
+  /** Character to show (built-in or imported); undefined = default. */
+  characterId?: string;
+  uiMode?: "jarvis" | "character";
+  brainLabel?: string;
+  onUiModeChange?: (mode: "jarvis" | "character") => void;
+}
+
+/** Cinematic accent colours per theme. */
+function getGlowColors(themeColor: string) {
+  switch (themeColor) {
+    case "violet":
+      return { primary: "rgba(147, 51, 234, 1)", secondary: "rgba(192, 38, 211, 0.8)" };
+    case "crimson":
+      return { primary: "rgba(225, 29, 72, 1)", secondary: "rgba(234, 88, 12, 0.8)" };
+    case "emerald":
+      return { primary: "rgba(5, 150, 105, 1)", secondary: "rgba(13, 148, 136, 0.8)" };
+    case "celestial":
+      return { primary: "rgba(2, 132, 199, 1)", secondary: "rgba(8, 145, 178, 0.8)" };
+    case "gold":
+      return { primary: "rgba(202, 138, 4, 1)", secondary: "rgba(217, 119, 6, 0.8)" };
+    case "rose":
+      return { primary: "rgba(219, 39, 119, 1)", secondary: "rgba(236, 72, 153, 0.8)" };
+    default:
+      return { primary: "rgba(34, 211, 238, 1)", secondary: "rgba(79, 70, 229, 0.8)" };
+  }
+}
+
+export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
+  session,
+  state,
+  themeColor,
+  activeEmotion = "idle",
+  characterState,
+  reflectionStrength = 1,
+  characterId,
+  uiMode: propUiMode,
+  brainLabel,
+  onUiModeChange,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const animationRef = useRef<number | null>(null);
+  const speechVolumeRef = useRef<number>(0);
+  const particlesRef = useRef<
+    Array<{ x: number; y: number; speed: number; size: number; opacity: number }>
+  >([]);
+
+  // Default to JARVIS mode unless the user explicitly chose 3D character
+  const [internalUiMode, setInternalUiMode] = useState<"jarvis" | "character">(() => {
+    const saved = localStorage.getItem("myraa_ui_mode");
+    return saved === "character" ? "character" : "jarvis";
+  });
+
+  const activeMode = propUiMode ?? internalUiMode;
+
+  const handleModeChange = (mode: "jarvis" | "character") => {
+    setInternalUiMode(mode);
+    onUiModeChange?.(mode);
+    localStorage.setItem("myraa_ui_mode", mode);
+  };
+
+  // The character listens whenever the mic is live and she is not busy.
+  const activity: CharacterActivity = useMemo(() => {
+    if (characterState === "talking") return "talking";
+    if (characterState === "thinking") return "thinking";
+    return state === "listening" ? "listening" : "idle";
+  }, [characterState, state]);
+
+  // Mirror state to the desktop companion window (same origin).
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("myraa-character-state");
+    channel.postMessage({ activity, emotion: activeEmotion, characterId });
+    return () => channel.close();
+  }, [activity, activeEmotion, characterId]);
+
+  // Analysers live on the session object and are recreated when it reconnects.
+  const outputAnalyser = session?.outputAnalyser ?? null;
+  const inputAnalyser = session?.inputAnalyser ?? null;
+
+  // ---- foreground particle overlay (active in character mode) ------------
+  useEffect(() => {
+    if (activeMode !== "character") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = (canvas.width = canvas.offsetWidth);
+    let height = (canvas.height = canvas.offsetHeight);
+
+    const generateParticles = () => {
+      const count = Math.min(60, Math.floor(width / 24));
+      particlesRef.current = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height + height * 0.1,
+        speed: Math.random() * 0.35 + 0.12,
+        size: Math.random() * 1.5 + 0.5,
+        opacity: Math.random() * 0.6 + 0.2,
+      }));
+    };
+    generateParticles();
+
+    const handleResize = () => {
+      width = canvas.width = canvas.offsetWidth;
+      height = canvas.height = canvas.offsetHeight;
+      generateParticles();
+    };
+    window.addEventListener("resize", handleResize);
+
+    const spectrum = new Uint8Array(64);
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+      const colors = getGlowColors(themeColor);
+
+      const analyser =
+        state === "speaking" ? outputAnalyser : state === "listening" ? inputAnalyser : null;
+      let audioLevel = 0;
+      if (analyser) {
+        try {
+          analyser.getByteFrequencyData(spectrum);
+          let sum = 0;
+          for (let i = 0; i < spectrum.length; i++) sum += spectrum[i];
+          audioLevel = sum / spectrum.length;
+        } catch {
+          /* analyser detached mid-frame */
+        }
+      }
+      speechVolumeRef.current += (audioLevel / 255 - speechVolumeRef.current) * 0.2;
+
+      const scale = Math.max(0.95, Math.min(1.85, height / 440));
+      const centerX = width / 2;
+
+      // Volumetric projector beam rising from the stage floor.
+      ctx.save();
+      const beam = ctx.createLinearGradient(centerX, height * 0.25, centerX, height);
+      beam.addColorStop(0, "rgba(0,0,0,0)");
+      beam.addColorStop(0.4, colors.primary.replace("1)", "0.03)"));
+      beam.addColorStop(0.75, colors.primary.replace("1)", "0.08)"));
+      beam.addColorStop(1, colors.secondary.replace("0.8)", "0.18)"));
+      ctx.fillStyle = beam;
+      const baseX = 280 * scale;
+      ctx.beginPath();
+      ctx.moveTo(centerX - baseX * 0.35, height - 105);
+      ctx.lineTo(centerX + baseX * 0.35, height - 105);
+      ctx.lineTo(centerX + baseX * 1.5, height);
+      ctx.lineTo(centerX - baseX * 1.5, height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Rising stardust, excited by speech.
+      for (const p of particlesRef.current) {
+        p.y -= p.speed * (1 + speechVolumeRef.current * 1.8);
+        p.x += Math.sin(p.y * 0.015 + p.size) * 0.4;
+        const opacity = p.opacity * Math.max(0, p.y / height);
+        if (p.y < height * 0.12) {
+          p.y = height + Math.random() * 30;
+          p.x = Math.random() * width;
+        }
+        ctx.fillStyle = colors.primary.replace("1)", `${opacity * 0.45})`);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animationRef.current = requestAnimationFrame(render);
+    };
+
+    render();
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, [activeMode, state, themeColor, outputAnalyser, inputAnalyser]);
+
+  return (
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      {/* 1. Ambient backlight glow */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+        <div
+          className={`w-[560px] h-[560px] rounded-full blur-[140px] opacity-30 bg-gradient-to-tr transition-all duration-1000 ${
+            themeColor === "violet"
+              ? "from-purple-600/35 to-fuchsia-600/10"
+              : themeColor === "crimson"
+                ? "from-rose-600/35 to-orange-600/10"
+                : themeColor === "emerald"
+                  ? "from-emerald-600/35 to-teal-600/10"
+                  : themeColor === "celestial"
+                    ? "from-sky-600/35 to-cyan-600/10"
+                    : themeColor === "gold"
+                      ? "from-amber-600/35 to-yellow-600/10"
+                      : themeColor === "rose"
+                        ? "from-rose-600/35 to-pink-600/10"
+                        : "from-indigo-600/35 to-cyan-600/10"
+          }`}
+        />
+      </div>
+
+      {/* 2. Main Display Area: Strictly separated modes */}
+      {activeMode === "jarvis" ? (
+        <div className="absolute inset-0 z-10">
+          <JarvisArcReactor
+            state={state}
+            characterState={characterState}
+            outputAnalyser={outputAnalyser}
+            inputAnalyser={inputAnalyser}
+            themeColor={themeColor}
+            brainLabel={brainLabel}
+            showImportPrompt={false}
+            onImportClick={() => handleModeChange("character")}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="absolute inset-0 z-10">
+            <MyraaCharacter
+              desktopOnlyWhenPotato
+              applySavedStagePose
+              liveSyncStagePose
+              characterId={characterId}
+              activity={activity}
+              emotion={activeEmotion}
+              outputAnalyser={outputAnalyser}
+              inputAnalyser={inputAnalyser}
+              reflectionStrength={reflectionStrength}
+            />
+          </div>
+          <canvas
+            id="myraa-hologram-living-canvas"
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full pointer-events-none z-20"
+          />
+        </>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true
+  },
+  "include": [
+    "server.ts",
+    "server_routes.ts",
+    "server_live.ts",
+    "server_live_tools.ts",
+    "server_cognition_prompts.ts",
+    "server_memory.ts",
+    "server_paths.ts",
+    "server_screenVision.ts",
+    "agent/**/*.ts",
+    "api_hub/**/*.ts",
+    "cognition/**/*.ts",
+    "companion/**/*.ts",
+    "memory/**/*.ts",
+    "models/**/*.ts",
+    "native/**/*.ts",
+    "permissions/**/*.ts",
+    "presence/**/*.ts",
+    "runtime/**/*.ts",
+    "secrets/**/*.ts",
+    "settings/**/*.ts",
+    "shared/**/*.ts",
+    "voice/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src",
+    "**/tests/**"
+  ]
+}
