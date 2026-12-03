@@ -9,15 +9,18 @@
 import assert from "node:assert/strict";
 import { execSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+
+const require = createRequire(import.meta.url);
 
 async function run() {
   const cwd = process.cwd();
   const usePackaged = process.argv.includes("--packaged");
   const packagedLauncher = path.join(cwd, "release", "win-unpacked", "Speed.exe");
-  const devElectron = path.join(cwd, "node_modules", "electron", "dist", "electron.exe");
-  const targetExe = usePackaged ? packagedLauncher : devElectron;
+  // Electron 43.8+ downloads its binary on first require("electron") rather than during npm postinstall.
+  const targetExe = usePackaged ? packagedLauncher : require("electron");
   const launchArgs = usePackaged ? [] : ["."];
 
   assert.ok(fs.existsSync(targetExe), `Electron executable not found at ${targetExe}`);
