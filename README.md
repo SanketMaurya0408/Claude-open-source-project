@@ -140,3 +140,11 @@ When installing unsigned local builds on Windows 10/11, verify installer integri
 - High-risk desktop actions require explicit HMAC-bound user confirmation.
 - On-screen text, documents, and web fetches are framed as untrusted input with SSRF private-IP guards (`safeFetch`).
 - Emergency stop shortcut: `Ctrl+Alt+Shift+S` globally aborts active tasks at any time.
+
+---
+
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE), so anyone may use, modify and redistribute it with attribution.
+
+The license covers this repository's own code. Third-party 3D character models (`.pmx`) are not bundled and stay under their authors' terms. Imported models remain private on your machine. Dependencies keep their own licenses.
