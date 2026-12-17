@@ -63,7 +63,7 @@ LANG_EXT: Dict[str, str] = {
 def _is_usable_python(candidate: Optional[str | Path]) -> Optional[str]:
     """Return a resolved Python executable path if *candidate* is a real interpreter.
 
-    Excludes frozen agent binaries (e.g., ``myraa-agent.exe``) and Windows Store
+    Excludes frozen agent binaries (e.g., ``unknown-ai-agent.exe``) and Windows Store
     ``WindowsApps`` zero-byte execution aliases.
     """
     if not candidate:
@@ -82,7 +82,7 @@ def _is_usable_python(candidate: Optional[str | Path]) -> Optional[str]:
         return None
     if "windowsapps" in [part.lower() for part in p.parts]:
         return None
-    if "myraa-agent" in p.stem.lower():
+    if "unknown-ai-agent" in p.stem.lower():
         return None
     if getattr(sys, "frozen", False) and sys.executable:
         try:
@@ -133,11 +133,11 @@ def _detect_python() -> str:
     """Return a working Python interpreter path.
 
     In source/venv runs, prefers ``sys.executable``. When running inside a frozen
-    PyInstaller bundle (where ``sys.executable`` is ``myraa-agent.exe``), searches
+    PyInstaller bundle (where ``sys.executable`` is ``unknown-ai-agent.exe``), searches
     explicit overrides, virtualenvs, ``PATH``, standard install locations, and
     the Windows ``py`` launcher instead.
     """
-    override = os.environ.get("MYRAA_PYTHON_EXECUTABLE")
+    override = os.environ.get("UNKNOWN_AI_PYTHON_EXECUTABLE")
     usable = _is_usable_python(override)
     if usable:
         return usable

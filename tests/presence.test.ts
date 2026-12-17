@@ -21,7 +21,7 @@ function rig(level: "quiet" | "balanced" | "lively" = "balanced") {
   return { presence, conversation, changes, advance, at: () => now };
 }
 
-test("user speaks then pauses 5 seconds: MYRAA stays quiet", () => {
+test("user speaks then pauses 5 seconds: Unknown AI stays quiet", () => {
   const { presence, conversation, advance } = rig();
   conversation.userStartedSpeaking();
   presence.recordVoice();

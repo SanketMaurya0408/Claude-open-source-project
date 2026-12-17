@@ -2,7 +2,7 @@
 
 Every mutating primitive is deliberately short and bounded, leaves PyAutoGUI's
 corner fail-safe enabled, and returns a fresh metadata observation.  This lets
-MYRAA use an observe -> act -> verify loop instead of firing blind click chains.
+Unknown AI use an observe -> act -> verify loop instead of firing blind click chains.
 """
 
 from __future__ import annotations

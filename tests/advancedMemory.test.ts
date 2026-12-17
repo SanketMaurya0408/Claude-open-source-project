@@ -35,7 +35,7 @@ describe("MILESTONE V1.7: Advanced AI Memory & Intelligence", () => {
   let commandProcessor: CommandProcessor;
 
   before(async () => {
-    tempDir = path.join(os.tmpdir(), `myraa-memory-test-${Date.now()}`);
+    tempDir = path.join(os.tmpdir(), `unknown-ai-memory-test-${Date.now()}`);
     await fs.mkdir(tempDir, { recursive: true });
     storageFile = path.join(tempDir, "memories.v1.json");
     legacyFile = path.join(tempDir, "memories.json");
@@ -106,12 +106,12 @@ describe("MILESTONE V1.7: Advanced AI Memory & Intelligence", () => {
   it("Scenario 4: Stores and retrieves previous conversation facts", async () => {
     await memoryStore.addMemory({
       category: "conversation_fact",
-      text: "User discussed their active project Speed and upcoming release V1.7 with advanced memory.",
+      text: "User discussed their active project Unknown AI and upcoming release V1.7 with advanced memory.",
       tags: ["project", "v1.7"],
       importance: 0.8,
     });
 
-    const retrieved = await memoryStore.retrieve({ text: "Speed release V1.7" });
+    const retrieved = await memoryStore.retrieve({ text: "Unknown AI release V1.7" });
     assert.ok(retrieved.length > 0);
     assert.match(retrieved[0].text, /advanced memory/i);
     assert.equal(retrieved[0].category, "conversation_fact");
@@ -238,11 +238,11 @@ describe("MILESTONE V1.7: Advanced AI Memory & Intelligence", () => {
     const testMemories = [
       { id: "m1", category: "personal_preference" as const, text: "User prefers Firefox browser.", createdAt: "", updatedAt: "", active: true, importance: 0.9 },
       { id: "m2", category: "conversation_fact" as const, text: "User ate spicy tacos for dinner last night.", createdAt: "", updatedAt: "", active: true, importance: 0.2 },
-      { id: "m3", category: "important_projects" as const, text: "Project Speed is written in TypeScript and React.", createdAt: "", updatedAt: "", active: true, importance: 0.8 },
+      { id: "m3", category: "important_projects" as const, text: "Project Unknown AI is written in TypeScript and React.", createdAt: "", updatedAt: "", active: true, importance: 0.8 },
       { id: "m4", category: "conversation_fact" as const, text: "User watched Interstellar movie trailer.", createdAt: "", updatedAt: "", active: true, importance: 0.3 },
     ];
 
-    const basePrompt = "You are Speed AI Desktop Assistant.";
+    const basePrompt = "You are Unknown AI AI Desktop Assistant.";
 
     // Query context: "browser performance"
     const formatted = formatSystemInstructionsWithMemories(basePrompt, testMemories, "browser performance");

@@ -42,7 +42,7 @@ interface EncryptedStorageEnvelope {
   data: string;
 }
 
-function deriveStorageKey(salt: string = "myraa_friday_memory_salt_v1_7"): Buffer {
+function deriveStorageKey(salt: string = "unknown_ai_friday_memory_salt_v1_7"): Buffer {
   const seed = `${process.env.USERPROFILE || process.env.HOME || "friday_user"}:${process.env.USERNAME || "user"}:${salt}`;
   return createHash("sha256").update(seed).digest();
 }
@@ -863,7 +863,7 @@ export class AdvancedMemoryStore {
     if (/frequently|always\s+open|often\s+use|app|steam|spotify|chrome|vs\s*code/i.test(lower)) {
       return "frequently_used_apps";
     }
-    if (/project|repo|speed|friday|myraa|working\s+on/i.test(lower)) {
+    if (/project|repo|speed|friday|unknown\s*ai|working\s+on/i.test(lower)) {
       return "important_projects";
     }
     if (/windows|linux|node|python|pnpm|npm|git|powershell/i.test(lower)) {

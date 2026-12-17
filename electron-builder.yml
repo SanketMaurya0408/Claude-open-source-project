@@ -1,6 +1,6 @@
-appId: com.speed.desktop
-productName: Speed
-copyright: Copyright © 2026 Speed
+appId: com.unknownai.desktop
+productName: Unknown AI
+copyright: Copyright © 2026 Unknown AI
 afterPack: electron/afterPack.cjs
 
 directories:
@@ -23,7 +23,7 @@ files:
 # The PyInstaller-frozen desktop agent (embeds its own Python runtime) is copied
 # verbatim into resources/agent, so the target machine needs no Python.
 extraResources:
-  - from: agent_dist/myraa-agent
+  - from: agent_dist/unknown-ai-agent
     to: agent
     filter: ["**/*"]
 
@@ -34,7 +34,7 @@ win:
       arch: [x64]
     - target: portable
       arch: [x64]
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: Unknown-AI-${version}-${arch}.${ext}
 
 nsis:
   oneClick: false
@@ -42,8 +42,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Speed
-  artifactName: ${productName}-Setup-${version}.${ext}
+  shortcutName: Unknown AI
+  artifactName: Unknown-AI-Setup-${version}.${ext}
 
 portable:
-  artifactName: ${productName}-Portable-${version}.${ext}
+  artifactName: Unknown-AI-Portable-${version}.${ext}

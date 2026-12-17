@@ -68,7 +68,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     const effort = includeReasoningEffort ? this.reasoningEffortFor(model, request) : undefined;
     if (effort) body.reasoning_effort = effort;
     if (request.responseSchema) {
-      body.response_format = { type: "json_schema", json_schema: { name: "myraa_output", schema: request.responseSchema, strict: false } };
+      body.response_format = { type: "json_schema", json_schema: { name: "unknown_ai_output", schema: request.responseSchema, strict: false } };
     }
     if (request.tools?.length) {
       body.tools = request.tools.map((tool) => ({ type: "function", function: { name: tool.name, description: tool.description, parameters: tool.parameters } }));

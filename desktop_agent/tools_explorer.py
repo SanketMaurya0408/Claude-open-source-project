@@ -43,7 +43,7 @@ def _executor() -> ThreadPoolExecutor:
 
                 pythoncom.CoInitialize()
 
-            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="myraa-explorer", initializer=init)
+            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="unknown-ai-explorer", initializer=init)
         return _EXECUTOR
 
 

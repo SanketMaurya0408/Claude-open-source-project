@@ -36,14 +36,14 @@ export class ConversationContinuationEngine {
           ...(looksOpenEnded(text) ? [text] : []),
         ], 5),
         lastUserStatement: text,
-        lastMyraaStatement: existing?.lastMyraaStatement || null,
+        lastUnknownAiStatement: existing?.lastUnknownAiStatement || null,
         interruptedThoughts: existing?.interruptedThoughts || [],
         possibleFollowups: boundedUnique([
           ...(existing?.possibleFollowups || []),
           `Find one useful continuation or unresolved assumption about: ${text}`,
         ], 6),
         lastUserAt: at,
-        lastMyraaAt: existing?.lastMyraaAt || null,
+        lastUnknownAiAt: existing?.lastUnknownAiAt || null,
         activeUntil: at + this.activeWindowMs,
         autonomousTurnsSinceUser: 0,
       };
@@ -51,14 +51,14 @@ export class ConversationContinuationEngine {
     }
 
     if (event.type === "conversation.turn_completed" && text && this.thread) {
-      this.thread.lastMyraaStatement = text;
-      this.thread.lastMyraaAt = at;
+      this.thread.lastUnknownAiStatement = text;
+      this.thread.lastUnknownAiAt = at;
       this.thread.status = "OPEN_ENDED";
       this.thread.activeUntil = at + this.activeWindowMs;
       return;
     }
 
-    if (event.type === "conversation.user_interrupted_myraa" && this.thread) {
+    if (event.type === "conversation.user_interrupted_unknown_ai" && this.thread) {
       const interrupted = typeof event.metadata.interruptedThought === "string"
         ? event.metadata.interruptedThought.trim()
         : "";
@@ -80,10 +80,10 @@ export class ConversationContinuationEngine {
 
   opportunity(situation: SituationSnapshot, at = Date.now()): ContinuationOpportunity | null {
     const thread = this.thread;
-    if (!thread || !thread.lastUserStatement || !thread.lastMyraaStatement) return null;
-    if (situation.autonomyPaused || situation.userSpeaking || situation.myraaSpeaking) return null;
+    if (!thread || !thread.lastUserStatement || !thread.lastUnknownAiStatement) return null;
+    if (situation.autonomyPaused || situation.userSpeaking || situation.unknownAiSpeaking) return null;
     if (thread.autonomousTurnsSinceUser >= 1 || at > thread.activeUntil) return null;
-    const lastTurnAt = thread.lastMyraaAt || thread.lastUserAt || at;
+    const lastTurnAt = thread.lastUnknownAiAt || thread.lastUserAt || at;
     if (at - lastTurnAt < this.minimumFollowupDelayMs) return null;
     const silenceType = this.classifySilence(situation, at);
     if (silenceType === "USER_AWAY" || silenceType === "WORKING_SILENCE" || silenceType === "NATURAL_END") {

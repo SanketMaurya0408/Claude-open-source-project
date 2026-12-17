@@ -66,21 +66,21 @@ export function AgentSection({ app, patch }: { app: AppSettings; patch: (p: AppS
   const { view, error, set, load } = usePermissions();
   return (
     <div className="space-y-5">
-      <Group title="While Speed works">
+      <Group title="While Unknown AI works">
         <ToggleRow
           label="Show the task panel"
-          description="See the plan, each step and pause / stop buttons while Speed uses your PC. Approval requests always appear."
+          description="See the plan, each step and pause / stop buttons while Unknown AI uses your PC. Approval requests always appear."
           checked={app.autonomy.showTaskHud}
           onChange={(v) => patch({ autonomy: { showTaskHud: v } })}
         />
         <SliderRow label="Step limit per task" description="A task that needs more actions than this is stopped. Applies to new tasks." value={app.autonomy.maxSteps} min={5} max={80} onChange={(v) => patch({ autonomy: { maxSteps: v } })} />
-        <SliderRow label="Wait when you use the mouse" description="How long Speed pauses when you move the mouse or type during a task." value={app.autonomy.conflictWaitSec} min={1} max={30} unit=" s" onChange={(v) => patch({ autonomy: { conflictWaitSec: v } })} />
-        <Row label="Emergency stop shortcut" description="Stops every task immediately, even when Speed is hidden.">
+        <SliderRow label="Wait when you use the mouse" description="How long Unknown AI pauses when you move the mouse or type during a task." value={app.autonomy.conflictWaitSec} min={1} max={30} unit=" s" onChange={(v) => patch({ autonomy: { conflictWaitSec: v } })} />
+        <Row label="Emergency stop shortcut" description="Stops every task immediately, even when Unknown AI is hidden.">
           <kbd className="rounded-md border border-white/15 bg-black/40 px-2 py-1 font-mono text-[11px] text-slate-200">{app.autonomy.emergencyShortcut.replace(/\+/g, " + ")}</kbd>
         </Row>
       </Group>
 
-      <Group title="What Speed may do" hint="Allow: does it without asking. Ask: shows an approval window first. Block: never. Risky actions such as installs, purchases and power always ask.">
+      <Group title="What Unknown AI may do" hint="Allow: does it without asking. Ask: shows an approval window first. Block: never. Risky actions such as installs, purchases and power always ask.">
         {view ? <PermissionRows view={view} capabilities={ACTION_CAPABILITIES} onSet={set} /> : <div className="px-4 py-3">{error ? <span className="text-[11px] text-rose-300">{error}</span> : <Loader2 size={14} className="animate-spin text-slate-400" />}</div>}
       </Group>
 
@@ -106,11 +106,11 @@ export function PrivacySection() {
   const { view, error, set } = usePermissions();
   return (
     <div className="space-y-5">
-      <Group title="What Speed can sense" hint="Blocking a capability stops the agent from using it at all. Voice still needs the microphone while you talk to Speed.">
+      <Group title="What Unknown AI can sense" hint="Blocking a capability stops the agent from using it at all. Voice still needs the microphone while you talk to Unknown AI.">
         {view ? <PermissionRows view={view} capabilities={PRIVACY_CAPABILITIES} onSet={set} /> : <div className="px-4 py-3">{error ? <span className="text-[11px] text-rose-300">{error}</span> : <Loader2 size={14} className="animate-spin text-slate-400" />}</div>}
       </Group>
       <Note>
-        When Speed looks at your screen for a task, the screenshot stays in memory for that step and is sent only to the AI model you chose; it is not saved to disk.
+        When Unknown AI looks at your screen for a task, the screenshot stays in memory for that step and is sent only to the AI model you chose; it is not saved to disk.
         Logs are scrubbed of API keys, tokens and passwords. The continuous <b>Share screen</b> mode in the header is separate and only runs while you have it switched on.
       </Note>
     </div>
@@ -137,7 +137,7 @@ export function SystemSection({ app, patch, onRestartOnboarding }: { app: AppSet
   return (
     <div className="space-y-5">
       <Group title="Desktop control agent">
-        <Row label={agent.online ? "Running" : "Not running"} description={agent.online ? `${agent.toolCount ?? 0} PC tools available` : "Speed starts it automatically. If it stays offline, restart Speed."}>
+        <Row label={agent.online ? "Running" : "Not running"} description={agent.online ? `${agent.toolCount ?? 0} PC tools available` : "Unknown AI starts it automatically. If it stays offline, restart Unknown AI."}>
           <span className={`block h-2.5 w-2.5 rounded-full ${agent.online ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} />
         </Row>
       </Group>

@@ -39,31 +39,31 @@ function number(value: string | undefined, fallback: number, min: number, max: n
 
 export function loadCognitionConfig(env: NodeJS.ProcessEnv = process.env): CognitionConfig {
   const permission = (name: string, fallback = true) =>
-    bool(env[`MYRAA_PERMISSION_${name.toUpperCase()}`], fallback);
+    bool(env[`UNKNOWN_AI_PERMISSION_${name.toUpperCase()}`], fallback);
 
   return {
-    enabled: bool(env.MYRAA_ENABLE_COGNITION, true),
-    initiativeEnabled: bool(env.MYRAA_ENABLE_INITIATIVE, true),
-    proactiveSpeechEnabled: bool(env.MYRAA_ENABLE_PROACTIVE_SPEECH, true),
-    skillLearningEnabled: bool(env.MYRAA_ENABLE_SKILL_LEARNING, true),
-    reflectionEnabled: bool(env.MYRAA_ENABLE_REFLECTION, true),
-    screenAwarenessEnabled: bool(env.MYRAA_ENABLE_SCREEN_AWARENESS, false),
-    desktopAwarenessEnabled: bool(env.MYRAA_ENABLE_DESKTOP_AWARENESS, true),
+    enabled: bool(env.UNKNOWN_AI_ENABLE_COGNITION, true),
+    initiativeEnabled: bool(env.UNKNOWN_AI_ENABLE_INITIATIVE, true),
+    proactiveSpeechEnabled: bool(env.UNKNOWN_AI_ENABLE_PROACTIVE_SPEECH, true),
+    skillLearningEnabled: bool(env.UNKNOWN_AI_ENABLE_SKILL_LEARNING, true),
+    reflectionEnabled: bool(env.UNKNOWN_AI_ENABLE_REFLECTION, true),
+    screenAwarenessEnabled: bool(env.UNKNOWN_AI_ENABLE_SCREEN_AWARENESS, false),
+    desktopAwarenessEnabled: bool(env.UNKNOWN_AI_ENABLE_DESKTOP_AWARENESS, true),
     autonomyPaused: bool(env.PAUSE_AUTONOMY, false),
-    debug: bool(env.MYRAA_COGNITION_DEBUG, false),
+    debug: bool(env.UNKNOWN_AI_COGNITION_DEBUG, false),
     attention: {
-      rememberThreshold: number(env.MYRAA_ATTENTION_REMEMBER, 0.24, 0, 1),
-      mentionThreshold: number(env.MYRAA_ATTENTION_MENTION, 0.48, 0, 1),
-      speakThreshold: number(env.MYRAA_ATTENTION_SPEAK, 0.68, 0, 1),
-      interruptThreshold: number(env.MYRAA_ATTENTION_INTERRUPT, 0.86, 0, 1),
-      repetitionCooldownMs: number(env.MYRAA_REPETITION_COOLDOWN_MS, 180_000, 1_000, 86_400_000),
+      rememberThreshold: number(env.UNKNOWN_AI_ATTENTION_REMEMBER, 0.24, 0, 1),
+      mentionThreshold: number(env.UNKNOWN_AI_ATTENTION_MENTION, 0.48, 0, 1),
+      speakThreshold: number(env.UNKNOWN_AI_ATTENTION_SPEAK, 0.68, 0, 1),
+      interruptThreshold: number(env.UNKNOWN_AI_ATTENTION_INTERRUPT, 0.86, 0, 1),
+      repetitionCooldownMs: number(env.UNKNOWN_AI_REPETITION_COOLDOWN_MS, 180_000, 1_000, 86_400_000),
     },
     limits: {
-      maxPlanDepth: number(env.MYRAA_MAX_PLAN_DEPTH, 8, 1, 50),
-      maxRetries: number(env.MYRAA_MAX_RETRIES, 2, 0, 10),
-      maxToolCallsPerTask: number(env.MYRAA_MAX_TOOL_CALLS, 24, 1, 500),
-      taskTimeoutMs: number(env.MYRAA_TASK_TIMEOUT_MS, 300_000, 1_000, 3_600_000),
-      maxRecentEvents: number(env.MYRAA_MAX_RECENT_EVENTS, 40, 5, 500),
+      maxPlanDepth: number(env.UNKNOWN_AI_MAX_PLAN_DEPTH, 8, 1, 50),
+      maxRetries: number(env.UNKNOWN_AI_MAX_RETRIES, 2, 0, 10),
+      maxToolCallsPerTask: number(env.UNKNOWN_AI_MAX_TOOL_CALLS, 24, 1, 500),
+      taskTimeoutMs: number(env.UNKNOWN_AI_TASK_TIMEOUT_MS, 300_000, 1_000, 3_600_000),
+      maxRecentEvents: number(env.UNKNOWN_AI_MAX_RECENT_EVENTS, 40, 5, 500),
     },
     permissions: {
       microphone: permission("microphone"),

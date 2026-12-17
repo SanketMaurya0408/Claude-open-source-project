@@ -65,7 +65,7 @@ def _executor() -> ThreadPoolExecutor:
     global _EXECUTOR
     with _EXECUTOR_LOCK:
         if _EXECUTOR is None:
-            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="myraa-uia", initializer=_init_thread)
+            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="unknown-ai-uia", initializer=_init_thread)
         return _EXECUTOR
 
 
@@ -91,7 +91,7 @@ def _uia():
         try:
             iuia = comtypes.client.CreateObject(U.CUIAutomation8, interface=U.IUIAutomation)
             try:
-                # A hung target app must not block MYRAA's perception thread.
+                # A hung target app must not block Unknown AI's perception thread.
                 iuia2 = iuia.QueryInterface(U.IUIAutomation2)
                 iuia2.ConnectionTimeout = 2000
                 iuia2.TransactionTimeout = 6000

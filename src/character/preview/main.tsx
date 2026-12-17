@@ -11,7 +11,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../index.css';
-import { MyraaCharacter } from '../MyraaCharacter';
+import { UnknownAiCharacter } from '../UnknownAiCharacter';
 import type { CharacterActivity } from '../behaviour/behaviours';
 import { listCharacters, listAllCharacters, DEFAULT_CHARACTER_ID } from '../config/registry';
 
@@ -114,7 +114,7 @@ const Preview: React.FC = () => {
   const [activity, setActivity] = useState<CharacterActivity>('idle');
   const [emotion, setEmotion] = useState('idle');
   const [characterId, setCharacterId] = useState(() => new URLSearchParams(location.search).get('character') || DEFAULT_CHARACTER_ID);
-  // Built-in plus locally imported characters (needs the MYRAA backend).
+  // Built-in plus locally imported characters (needs the Unknown AI backend).
   const [characters, setCharacters] = useState(listCharacters());
   useEffect(() => {
     void listAllCharacters().then((all) => setCharacters(all));
@@ -129,7 +129,7 @@ const Preview: React.FC = () => {
       <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-800/18 rounded-full blur-[120px]" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-cyan-800/18 rounded-full blur-[150px]" />
 
-      <MyraaCharacter
+      <UnknownAiCharacter
         characterId={characterId}
         activity={activity}
         emotion={emotion}

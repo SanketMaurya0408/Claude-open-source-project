@@ -24,7 +24,7 @@ class JarvisSoundEngine {
   constructor() {
     // Check if muted in local storage
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("speed_sound_enabled");
+      const stored = localStorage.getItem("unknown_ai_sound_enabled");
       if (stored !== null) {
         this.soundEnabled = stored === "true";
       }
@@ -56,7 +56,7 @@ class JarvisSoundEngine {
   public setSoundEnabled(enabled: boolean): void {
     this.soundEnabled = enabled;
     if (typeof window !== "undefined") {
-      localStorage.setItem("speed_sound_enabled", String(enabled));
+      localStorage.setItem("unknown_ai_sound_enabled", String(enabled));
     }
   }
 

@@ -100,7 +100,7 @@ export class JarvisOrchestrator {
     this.approvalSecurity = deps.approvalSecurity || getApprovalSecurityManager();
     this.checkpointStore = deps.checkpointStore || getTaskCheckpointStore();
     this.executor = deps.executor;
-    const defaultPort = Number(process.env.MYRAA_PORT) || 3000;
+    const defaultPort = Number(process.env.UNKNOWN_AI_PORT) || 3000;
     this.apiOrigin = deps.apiOrigin || `http://127.0.0.1:${defaultPort}`;
     this.speakFn = deps.speakFn;
     this.interruptFn = deps.interruptFn;
@@ -232,8 +232,8 @@ export class JarvisOrchestrator {
     const title = isUnfiltered ? "boss" : "sir";
 
     const escapedName = this.assistantName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const wakePhraseRe = new RegExp(`^(?:hey\\s+(?:friday|speed|${escapedName})|friday|speed|${escapedName})[,;\\s]*$`, "i");
-    const rememberCmdRe = new RegExp(`^(?:hey\\s+(?:friday|speed|${escapedName})[,;\\s]+)?remember\\b`, "i");
+    const wakePhraseRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\s+ai|${escapedName})|friday|unknown\s+ai|${escapedName})[,;\\s]*$`, "i");
+    const rememberCmdRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\s+ai|${escapedName})[,;\\s]+)?remember\\b`, "i");
 
     // 1. If waking up via wake-word ("Hey Friday" / "Hey <Name>")
     if (input.type === "voice" && wakePhraseRe.test(utterance)) {

@@ -61,7 +61,7 @@ const events: AppEventsState = {
     taskId: waiting.id,
     capability: "SEND_MESSAGE",
     title: "Send a WhatsApp message to Riya Sharma?",
-    description: "MYRAA wants to send the file below. Messages can't be unsent.",
+    description: "Unknown AI wants to send the file below. Messages can't be unsent.",
     details: { recipient: "Riya Sharma", app: "WhatsApp", attachment: "report-september.pdf" },
     createdAt: iso(3),
     expiresAt: new Date(now + 55_000).toISOString(),
@@ -79,7 +79,7 @@ const withDialog = params.get("dialog") !== "0";
 
 createRoot(document.getElementById("root")!).render(
   <div className="relative h-screen w-full overflow-hidden bg-[#020205] text-white">
-    <div className="absolute left-10 top-8 text-sm font-semibold uppercase tracking-[0.4em] text-white/50">Myraa · UI preview</div>
+    <div className="absolute left-10 top-8 text-sm font-semibold uppercase tracking-[0.4em] text-white/50">Unknown AI · UI preview</div>
     <TaskHud events={withDialog ? events : { ...events, confirmations: [] }} showHud emergencyShortcut="Control+Alt+Shift+S" />
   </div>,
 );

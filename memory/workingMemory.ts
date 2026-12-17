@@ -21,7 +21,7 @@ export interface Referent {
 }
 
 export interface Utterance {
-  role: "user" | "myraa";
+  role: "user" | "unknown ai";
   text: string;
   at: number;
 }

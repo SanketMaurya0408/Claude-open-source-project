@@ -289,7 +289,7 @@ let globalApprovalManager: ApprovalSecurityManager | null = null;
 
 export function getApprovalSecurityManager(): ApprovalSecurityManager {
   if (!globalApprovalManager) {
-    globalApprovalManager = new ApprovalSecurityManager(process.env.MYRAA_APPROVAL_SECRET);
+    globalApprovalManager = new ApprovalSecurityManager(process.env.UNKNOWN_AI_APPROVAL_SECRET);
   }
   return globalApprovalManager;
 }

@@ -9,13 +9,13 @@ import {
   sanitizeAssistantName,
 } from "../../../shared/assistantIdentity";
 import type { AppSettings, AppSettingsPatch } from "../../lib/appApi";
-import type { MyraaSettings } from "../../lib/settingsStore";
+import type { UnknownAiSettings } from "../../lib/settingsStore";
 import { Group, Row, ToggleRow } from "./SettingsUi";
 
 interface IdentityGroupProps {
   app: AppSettings;
   patch: (p: AppSettingsPatch) => void;
-  onLocalChange: (patch: Partial<MyraaSettings>) => void;
+  onLocalChange: (patch: Partial<UnknownAiSettings>) => void;
 }
 
 export function IdentityGroup({ app, patch, onLocalChange }: IdentityGroupProps) {
@@ -128,7 +128,7 @@ export function IdentityGroup({ app, patch, onLocalChange }: IdentityGroupProps)
         savedNames: nextSaved,
       },
     });
-    setFeedback("Restored default names (Speed, Friday, Jarvis, Edith).");
+    setFeedback("Restored default names (Unknown AI, Friday, Jarvis, Edith).");
   };
 
   const missingPreset = PRESET_ASSISTANT_NAMES.some(
@@ -139,7 +139,7 @@ export function IdentityGroup({ app, patch, onLocalChange }: IdentityGroupProps)
   return (
     <Group
       title="Model & assistant identity"
-      hint="Rename your model anytime (Speed, Friday, Jarvis, Edith, or custom names). Your assistant learns its new name immediately across voice, chat, and memory."
+      hint="Rename your model anytime (Unknown AI, Friday, Jarvis, Edith, or custom names). Your assistant learns its new name immediately across voice, chat, and memory."
     >
       <div className="space-y-2.5 px-4 py-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -167,7 +167,7 @@ export function IdentityGroup({ app, patch, onLocalChange }: IdentityGroupProps)
                   applyDraftName();
                 }
               }}
-              placeholder="Speed, Friday, Jarvis, Edith"
+              placeholder="Unknown AI, Friday, Jarvis, Edith"
               maxLength={80}
               className="w-44 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400/50"
             />

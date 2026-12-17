@@ -1,5 +1,5 @@
 /**
- * MYRAA runtime: constructs and wires every subsystem added in this release
+ * Unknown AI runtime: constructs and wires every subsystem added in this release
  * and exposes them to the HTTP server, the `/events` WebSocket, the Gemini
  * Live voice session and the Electron main process.
  *
@@ -96,7 +96,7 @@ const MEETING_TITLE = /(zoom meeting|google meet|meet - |microsoft teams meeting
 const RECORDING_PROCESS = /^(obs64|obs32|obs|streamlabs|xsplit)/i;
 const MEDIA_TITLE = /(youtube|netflix|prime video|hotstar|twitch|vlc|media player|movies & tv|\.mp4|\.mkv)/i;
 
-export class MyraaRuntime {
+export class UnknownAiRuntime {
   readonly settings: AppSettingsStore;
   readonly registry: ModelRegistry;
   readonly router: ModelRouter;
@@ -227,7 +227,7 @@ export class MyraaRuntime {
       appEvents.publish("conversation.changed", this.conversation.snapshot());
     });
     this.social.onChange((state) => appEvents.publish("social.changed", state));
-    // The agent is blocked on these; if MYRAA's window is hidden the shell raises a notification.
+    // The agent is blocked on these; if Unknown AI's window is hidden the shell raises a notification.
     appEvents.subscribe((event) => {
       const activeName = this.assistantName();
       if (event.type === "confirmation.requested") {
@@ -402,12 +402,12 @@ export class MyraaRuntime {
     this.social.event("interaction");
   }
 
-  onMyraaSpeech(speaking: boolean, text?: string): void {
-    this.conversation.myraaSpeakingChanged(speaking);
-    if (text) this.working.noteUtterance("myraa", text);
+  onUnknownAiSpeech(speaking: boolean, text?: string): void {
+    this.conversation.unknownAiSpeakingChanged(speaking);
+    if (text) this.working.noteUtterance("unknown ai", text);
   }
 
-  /** "MYRAA stop" / Stop button / shortcut: halt every autonomous activity. */
+  /** "Unknown AI stop" / Stop button / shortcut: halt every autonomous activity. */
   emergencyStop(reason: string): number {
     const count = this.manager.stopAll(reason);
     rootScope.cancelChildren(reason);
@@ -651,7 +651,7 @@ export class MyraaRuntime {
       );
 
       const reply = response.text.trim();
-      if (reply) this.working.noteUtterance("myraa", reply);
+      if (reply) this.working.noteUtterance("unknown ai", reply);
       return {
         ok: true,
         reply,
@@ -663,7 +663,7 @@ export class MyraaRuntime {
       };
     }));
     app.post("/api/chat/stream", async (req, res) => {
-      let prepared: Awaited<ReturnType<MyraaRuntime["prepareChatTurn"]>>;
+      let prepared: Awaited<ReturnType<UnknownAiRuntime["prepareChatTurn"]>>;
       try {
         prepared = await this.prepareChatTurn(req.body);
       } catch (error) {
@@ -714,7 +714,7 @@ export class MyraaRuntime {
         }
         if (!controller.signal.aborted && !res.writableEnded) {
           const reply = fullReply.trim();
-          if (reply) this.working.noteUtterance("myraa", reply);
+          if (reply) this.working.noteUtterance("unknown ai", reply);
           writeEvent({
             type: "done",
             ok: true,

@@ -5,7 +5,7 @@ import { LIVE_AGENT_TOOL_DECLARATIONS } from "./voice/liveAgentTools";
 export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: "changeBackground",
-    description: "Changes the visual theme or atmospheric glow color of Speed's interface.",
+    description: "Changes the visual theme or atmospheric glow color of Unknown AI's interface.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -19,7 +19,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "saveCustomMemory",
-    description: "Allows Speed to immediately save a piece of critical user information to her persistent memory core.",
+    description: "Allows Unknown AI to immediately save a piece of critical user information to her persistent memory core.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -38,7 +38,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "searchApiCapabilities",
-    description: "Search Speed's internal public API catalogue by capability. Returns only a small ranked provider set with auth, HTTPS, CORS, readiness and health metadata; it does not call the APIs.",
+    description: "Search Unknown AI's internal public API catalogue by capability. Returns only a small ranked provider set with auth, HTTPS, CORS, readiness and health metadata; it does not call the APIs.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -51,7 +51,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "refreshApiCatalogue",
-    description: "Refresh Speed's cached public-apis catalogue from its configured GitHub source. The importer validates and deduplicates entries before replacing the cache.",
+    description: "Refresh Unknown AI's cached public-apis catalogue from its configured GitHub source. The importer validates and deduplicates entries before replacing the cache.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -76,7 +76,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        adapter_id: { type: Type.STRING, description: "Verified adapter ID from Speed's adapter registry." },
+        adapter_id: { type: Type.STRING, description: "Verified adapter ID from Unknown AI's adapter registry." },
         parameters: { type: Type.OBJECT, description: "Only the scalar parameters declared by that adapter." },
       },
       required: ["adapter_id", "parameters"],
@@ -97,7 +97,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "openApplication",
-    description: "Open any installed Windows application by name. Speed searches PATH, App Paths, installed apps, Start-menu shortcuts and UWP apps, then falls back to human-style Windows Search keyboard control. It is not restricted to a supported-app list.",
+    description: "Open any installed Windows application by name. Unknown AI searches PATH, App Paths, installed apps, Start-menu shortcuts and UWP apps, then falls back to human-style Windows Search keyboard control. It is not restricted to a supported-app list.",
     parameters: { type: Type.OBJECT, properties: { name: { type: Type.STRING, description: "Natural installed application name, e.g. Steam, OBS Studio, Photoshop, Discord, Notepad." } }, required: ["name"] },
   },
   {
@@ -202,7 +202,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "executePowerAction",
-    description: "SECOND STEP: execute a previously-confirmed power action (still requires user confirmation via Speed approval prompt). Actions: shutdown, restart, sleep, lock.",
+    description: "SECOND STEP: execute a previously-confirmed power action (still requires user confirmation via Unknown AI approval prompt). Actions: shutdown, restart, sleep, lock.",
     parameters: { type: Type.OBJECT, properties: { action: { type: Type.STRING, description: "The confirmed power action." }, execute_token: { type: Type.STRING, description: "Confirmation token from requestPowerAction." } }, required: ["action", "execute_token"] },
   },
   {
@@ -332,7 +332,7 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "saveScreenshot",
-    description: "Save a screenshot to Pictures/MyraaScreenshots.",
+    description: "Save a screenshot to Pictures/UnknownAIScreenshots.",
     parameters: { type: Type.OBJECT, properties: { name: { type: Type.STRING, description: "Optional filename prefix." } } },
   },
   {
@@ -408,17 +408,17 @@ export const DESKTOP_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: "enableAutoStart",
-    description: "Enable Speed to launch automatically when Windows starts.",
+    description: "Enable Unknown AI to launch automatically when Windows starts.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {
     name: "disableAutoStart",
-    description: "Disable Speed auto-start on Windows login.",
+    description: "Disable Unknown AI auto-start on Windows login.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {
     name: "getAutoStartStatus",
-    description: "Check whether Speed is currently configured to auto-start on Windows login.",
+    description: "Check whether Unknown AI is currently configured to auto-start on Windows login.",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {

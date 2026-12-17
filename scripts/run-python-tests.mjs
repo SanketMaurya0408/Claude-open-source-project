@@ -4,7 +4,7 @@ import path from "node:path";
 
 const cwd = process.cwd();
 const candidates = [
-  process.env.MYRAA_PYTHON,
+  process.env.UNKNOWN_AI_PYTHON,
   path.join(cwd, "desktop_agent", ".venv", "Scripts", "python.exe"),
   path.join(cwd, "desktop_agent", ".venv", "bin", "python"),
   path.join(cwd, ".venv", "Scripts", "python.exe"),

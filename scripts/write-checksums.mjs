@@ -14,8 +14,8 @@ if (!fs.existsSync(targetDir)) {
 const pkg = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8"));
 const version = pkg.version || "2.0.0";
 const candidates = [
-  `Speed-Setup-${version}.exe`,
-  `Speed-Portable-${version}.exe`,
+  `Unknown-AI-Setup-${version}.exe`,
+  `Unknown-AI-Portable-${version}.exe`,
 ].filter((name) => fs.existsSync(path.join(targetDir, name)));
 
 if (candidates.length === 0) {

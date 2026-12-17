@@ -2,7 +2,7 @@
 
 Known apps still take the fast path. Unknown names are resolved from PATH,
 App Paths, installed-program registry entries, Start-menu shortcuts, and UWP
-Start apps. As a final human-style fallback MYRAA uses Windows Search. Closing
+Start apps. As a final human-style fallback Unknown AI uses Windows Search. Closing
 targets real visible windows/processes instead of rejecting names that are not
 in a hard-coded allow-list.
 """
@@ -227,7 +227,7 @@ _INDEX_MAX_AGE = 15 * 60
 
 def _index_cache_path() -> Optional[Path]:
     base = os.environ.get("LOCALAPPDATA")
-    return Path(base) / "MYRAA" / "app-index.json" if base else None
+    return Path(base) / "Unknown AI" / "app-index.json" if base else None
 
 
 def _build_index() -> None:
@@ -254,7 +254,7 @@ def _refresh_index_async() -> None:
         if _INDEX["building"]:
             return
         _INDEX["building"] = True
-    threading.Thread(target=_build_index, name="myraa-app-index", daemon=True).start()
+    threading.Thread(target=_build_index, name="unknown-ai-app-index", daemon=True).start()
 
 
 def _load_index_cache() -> None:
@@ -428,7 +428,7 @@ def _close_windows_with_keyboard(matches: list[Dict[str, Any]]) -> int:
 _PROTECTED_PROCESS_STEMS = {
     "csrss", "smss", "wininit", "services", "lsass", "winlogon", "svchost",
     "dwm", "system", "idle", "registry", "memorycompression", "fontdrvhost",
-    "audiodg", "conhost", "explorer", "taskmgr", "myraaagent", "speed", "electron",
+    "audiodg", "conhost", "explorer", "taskmgr", "unknownaiagent", "unknown ai", "electron",
 }
 
 

@@ -1,5 +1,5 @@
 /**
- * MYRAA — Screen Vision pipeline.
+ * Unknown AI — Screen Vision pipeline.
  *
  * Wires together:
  *   1. Screen capture (delegated to the Python desktop agent's `viewScreen` /
@@ -22,13 +22,13 @@
  * ------------------------------------------------------------------------- */
 
 /**
- * Phrases the user might use to ask MYRAA to look at / describe their screen.
+ * Phrases the user might use to ask Unknown AI to look at / describe their screen.
  * Kept conservative on purpose — we only auto-capture when the intent is
  * explicit. Generic chat ("how is the weather") must never trigger a
  * screenshot.
  */
 const SCREEN_INTENT_PATTERNS: RegExp[] = [
-  /^\s*(?:myraa[,\s]+)?(?:what(?:'s| is) this|what error is this|read this|explain this|look at this|can you see this)\s*[?.!]*\s*$/i,
+  /^\s*(?:unknown\s+ai[,\s]+)?(?:what(?:'s| is) this|what error is this|read this|explain this|look at this|can you see this)\s*[?.!]*\s*$/i,
   /\b(look|see|watch|show)\b[^.?!]{0,40}\b(screen|desktop|display|monitor)\b/i,
   /\bwhat(?:'s| is)\b[^.?!]{0,30}\bon my screen\b/i,
   /\bwhat(?:'s| is)\b[^.?!]{0,30}\b(showing|visible|on display|open)\b/i,

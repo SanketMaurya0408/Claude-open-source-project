@@ -137,7 +137,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...(bridge?.internalToken ? { 'x-myraa-internal-token': bridge.internalToken } : {}),
+            ...(bridge?.internalToken ? { 'x-unknown-ai-internal-token': bridge.internalToken } : {}),
           },
           body: JSON.stringify({ audioBase64, sampleRate: audioContext?.sampleRate || SAMPLE_RATE })
         });
@@ -218,7 +218,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              ...(bridge?.internalToken ? { 'x-myraa-internal-token': bridge.internalToken } : {}),
+              ...(bridge?.internalToken ? { 'x-unknown-ai-internal-token': bridge.internalToken } : {}),
             },
             body: JSON.stringify({ text })
           });

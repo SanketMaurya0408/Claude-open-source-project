@@ -371,11 +371,11 @@ describe("MILESTONE V2.0: Unified JARVIS Personal AI Assistant", () => {
     const summary = proactive.generateDailySummary(
       ["Configured Python ML environment", "Ran unit tests"],
       ["Download dataset archive"],
-      "MYRAA-source-1.5.2"
+      "Unknown-AI-source-1.5.2"
     );
 
     assert.ok(summary.includes("Daily Activity Summary"));
-    assert.ok(summary.includes("MYRAA-source-1.5.2"));
+    assert.ok(summary.includes("Unknown-AI-source-1.5.2"));
     assert.ok(summary.includes("Completed 2 tasks"));
     assert.ok(summary.includes("1 operation encountered issues"));
   });

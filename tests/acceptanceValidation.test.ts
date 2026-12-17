@@ -367,11 +367,11 @@ describe("PHASE 7: Release Artifacts & PE Binary Verification", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as { version?: string };
     const version = pkg.version || "2.0.0";
     const releaseDir = path.join(process.cwd(), "release");
-    const setupPath = path.join(releaseDir, `Speed-Setup-${version}.exe`);
-    const portablePath = path.join(releaseDir, `Speed-Portable-${version}.exe`);
+    const setupPath = path.join(releaseDir, `Unknown-AI-Setup-${version}.exe`);
+    const portablePath = path.join(releaseDir, `Unknown-AI-Portable-${version}.exe`);
 
-    assert.ok(fs.existsSync(setupPath), `Speed-Setup-${version}.exe must exist in release/`);
-    assert.ok(fs.existsSync(portablePath), `Speed-Portable-${version}.exe must exist in release/`);
+    assert.ok(fs.existsSync(setupPath), `Unknown-AI-Setup-${version}.exe must exist in release/`);
+    assert.ok(fs.existsSync(portablePath), `Unknown-AI-Portable-${version}.exe must exist in release/`);
 
     const setupStat = fs.statSync(setupPath);
     const portableStat = fs.statSync(portablePath);
@@ -389,13 +389,13 @@ describe("PHASE 7: Release Artifacts & PE Binary Verification", () => {
       return buffer.toString("ascii") === "MZ";
     };
 
-    assert.ok(checkPeHeader(setupPath), `Speed-Setup-${version}.exe must be a valid Windows PE binary (MZ header)`);
-    assert.ok(checkPeHeader(portablePath), `Speed-Portable-${version}.exe must be a valid Windows PE binary (MZ header)`);
+    assert.ok(checkPeHeader(setupPath), `Unknown-AI-Setup-${version}.exe must be a valid Windows PE binary (MZ header)`);
+    assert.ok(checkPeHeader(portablePath), `Unknown-AI-Portable-${version}.exe must be a valid Windows PE binary (MZ header)`);
 
     const sumsPath = path.join(releaseDir, "SHA256SUMS.txt");
     assert.ok(fs.existsSync(sumsPath), "release/SHA256SUMS.txt must exist");
     const sumsText = fs.readFileSync(sumsPath, "utf8");
-    for (const [name, p] of [[`Speed-Setup-${version}.exe`, setupPath], [`Speed-Portable-${version}.exe`, portablePath]] as const) {
+    for (const [name, p] of [[`Unknown-AI-Setup-${version}.exe`, setupPath], [`Unknown-AI-Portable-${version}.exe`, portablePath]] as const) {
       const expectedHash = crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex").toUpperCase();
       assert.match(sumsText, new RegExp(`^${expectedHash}\\s+${name.replace(/\./g, "\\.")}$`, "m"));
     }

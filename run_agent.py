@@ -1,17 +1,17 @@
 """
-MYRAA Desktop Control Agent — frozen entrypoint.
+Unknown AI Desktop Control Agent — frozen entrypoint.
 
-This is the script PyInstaller freezes into `myraa-agent.exe`. It runs the
+This is the script PyInstaller freezes into `unknown-ai-agent.exe`. It runs the
 FastAPI agent with uvicorn using the app *object* (not an import string), which
 is the reliable way to launch inside a PyInstaller bundle. Logs are written to
 the per-user data directory so failures are never silent, even with no console.
 
-Run (frozen):   myraa-agent.exe
+Run (frozen):   unknown-ai-agent.exe
 Run (dev):      python run_agent.py
 Environment:
-    MYRAA_AGENT_HOST   default 127.0.0.1
-    MYRAA_AGENT_PORT   default 8765
-    MYRAA_DATA_DIR     where logs/ is written (default: cwd)
+    UNKNOWN_AI_AGENT_HOST   default 127.0.0.1
+    UNKNOWN_AI_AGENT_PORT   default 8765
+    UNKNOWN_AI_DATA_DIR     where logs/ is written (default: cwd)
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pathlib import Path
 
 
 def _resolve_data_dir() -> Path:
-    data = os.environ.get("MYRAA_DATA_DIR") or os.getcwd()
+    data = os.environ.get("UNKNOWN_AI_DATA_DIR") or os.getcwd()
     logs = Path(data) / "logs"
     try:
         logs.mkdir(parents=True, exist_ok=True)
@@ -53,12 +53,12 @@ def _configure_logging(data_dir: Path) -> None:
 def main() -> None:
     data_dir = _resolve_data_dir()
     _configure_logging(data_dir)
-    log = logging.getLogger("myraa.agent.boot")
+    log = logging.getLogger("unknown_ai.agent.boot")
 
-    host = os.environ.get("MYRAA_AGENT_HOST", "127.0.0.1")
-    port = int(os.environ.get("MYRAA_AGENT_PORT", "8765"))
+    host = os.environ.get("UNKNOWN_AI_AGENT_HOST", "127.0.0.1")
+    port = int(os.environ.get("UNKNOWN_AI_AGENT_PORT", "8765"))
     frozen = getattr(sys, "frozen", False)
-    log.info("Starting MYRAA agent (frozen=%s) on %s:%d", frozen, host, port)
+    log.info("Starting Unknown AI agent (frozen=%s) on %s:%d", frozen, host, port)
 
     try:
         from desktop_agent.main import app
@@ -71,7 +71,7 @@ def main() -> None:
         # The frozen helper uses PyInstaller's windowed bootloader, where
         # sys.stdout is None. Uvicorn's default color formatter calls
         # stdout.isatty() during configuration and crashes before binding the
-        # port. MYRAA already configured a rotating destination above, so keep
+        # port. Unknown AI already configured a rotating destination above, so keep
         # that logger and disable Uvicorn's console-oriented log config.
         uvicorn.run(
             app,

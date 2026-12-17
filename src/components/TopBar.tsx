@@ -29,7 +29,7 @@ interface TopBarProps {
 
 /** Top HUD bar containing brand indicator, view mode switch, and quick drawer controls. */
 export function TopBar({
-  assistantName = "Speed",
+  assistantName = "Unknown AI",
   state,
   isOnline,
   uiMode,
@@ -73,7 +73,7 @@ export function TopBar({
         )}
       </div>
 
-      {/* View Mode Switcher: Speed Core vs 3D Character */}
+      {/* View Mode Switcher: Unknown AI Core vs 3D Character */}
       <div className="flex items-center p-0.5 rounded-full border border-cyan-500/25 bg-black/60 backdrop-blur-md text-[10px] font-mono tracking-wider shadow-lg shrink-0">
         <button
           type="button"
@@ -161,10 +161,10 @@ export function TopBar({
           <Monitor size={14} className={isScreenSharing && !isScreenSharingPaused ? "animate-pulse text-cyan-400" : ""} />
           <span>{isScreenSharing ? "SHARING" : "SHARE SCREEN"}</span>
           {screenVisionLiveState === "capturing" && (
-            <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" title="Speed is looking at your screen" />
+            <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" title="Unknown AI is looking at your screen" />
           )}
           {screenVisionLiveState === "ready" && (
-            <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-cyan-400" title="Speed just saw your screen" />
+            <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-cyan-400" title="Unknown AI just saw your screen" />
           )}
           {screenVisionLiveState === "error" && (
             <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-rose-400" title="Could not see your screen" />
@@ -178,7 +178,7 @@ export function TopBar({
           className={`flex items-center gap-1.5 transition text-xs font-mono tracking-widest cursor-pointer ${
             showSettings ? "text-cyan-400 opacity-100 font-semibold" : "opacity-70 hover:opacity-100 text-white"
           }`}
-          title="Speed Configuration"
+          title="Unknown AI Configuration"
         >
           <SettingsIcon size={14} className={showSettings ? "animate-spin [animation-duration:6s]" : ""} />
           <span>SETTINGS</span>

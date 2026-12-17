@@ -58,10 +58,10 @@ class ScreenVisionCaptureTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertIn("Windows blocked capture", result["error"])
 
-    def test_only_the_packaged_myraa_window_is_excluded(self):
-        self.assertTrue(tools_screenshot._is_myraa_window("MYRAA"))
-        self.assertFalse(tools_screenshot._is_myraa_window("MYRAA docs - Browser"))
-        self.assertFalse(tools_screenshot._is_myraa_window("Myra Analytics"))
+    def test_only_the_packaged_unknown_ai_window_is_excluded(self):
+        self.assertTrue(tools_screenshot._is_unknown_ai_window("Unknown AI"))
+        self.assertFalse(tools_screenshot._is_unknown_ai_window("Unknown AI docs - Browser"))
+        self.assertFalse(tools_screenshot._is_unknown_ai_window("Myra Analytics"))
 
     def test_save_screenshot_sanitizes_traversal_and_take_screenshot_bounds_max_dim(self):
         image = Image.new("RGB", (640, 480), color=(20, 40, 60))

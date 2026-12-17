@@ -1,5 +1,5 @@
 /**
- * Model selector — which AI model Speed uses for each job.
+ * Model selector — which AI model Unknown AI uses for each job.
  *
  * Brain: conversation, planning and screen understanding ("Auto" lets the
  * router pick by task and quota). Voice: the realtime Gemini Live session.
@@ -296,7 +296,7 @@ export function ModelChip({ selection, onOpenKeys }: { selection: ModelSelection
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog"
         className={`flex items-center gap-1.5 text-xs font-mono tracking-widest transition cursor-pointer ${open ? "text-cyan-400 opacity-100" : "opacity-70 hover:opacity-100 text-white"}`}
-        title="Choose which AI model Speed uses">
+        title="Choose which AI model Unknown AI uses">
         <Brain size={14} />
         <span className="hidden max-w-[9rem] truncate sm:inline uppercase">{brainName}</span>
         <ChevronDown size={11} />

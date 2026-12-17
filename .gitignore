@@ -13,7 +13,7 @@ coverage/
 .DS_Store
 logs/
 *.log
-.myraa-data/
+.unknown-ai-data/
 cognition/*.json
 **/.env*
 !.env.example

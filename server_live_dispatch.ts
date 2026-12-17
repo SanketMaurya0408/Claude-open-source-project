@@ -1,7 +1,7 @@
 import type { FunctionCall } from "@google/genai";
 import type { WebSocket } from "ws";
 import type { CognitiveRuntime, TaskCritic, ToolExecutor, ToolRegistry } from "./cognition";
-import type { MyraaRuntime } from "./runtime/myraaRuntime";
+import type { UnknownAiRuntime } from "./runtime/unknownAiRuntime";
 import { permissionForDirectTool } from "./server_live_tools";
 import { loadMemories, saveMemories } from "./server_memory";
 import type { ScreenVisionPipeline } from "./server_screenVision";
@@ -22,7 +22,7 @@ export interface LiveToolDispatchContext {
   connectionId: string;
   session: LiveToolSession;
   clientWs: WebSocket;
-  runtime: MyraaRuntime;
+  runtime: UnknownAiRuntime;
   cognition: CognitiveRuntime;
   toolRegistry: ToolRegistry;
   toolExecutor: ToolExecutor;
@@ -152,7 +152,7 @@ export async function dispatchLiveToolCall(
 
   if (desktopTools.has(toolName) || apiHubTools.has(toolName)) {
     const args = (fc.args || {}) as Record<string, unknown>;
-    const projectRoot = process.env.MYRAA_APP_ROOT || process.cwd();
+    const projectRoot = process.env.UNKNOWN_AI_APP_ROOT || process.cwd();
     const { capability, context: permissionContext } = permissionForDirectTool(toolName, args);
     const verdict = runtime.permissions.check(capability, permissionContext);
     const riskLevel = toolRegistry.assessRisk(toolName, args, projectRoot);
@@ -179,7 +179,7 @@ export async function dispatchLiveToolCall(
           taskId: `live:${connectionId}`,
           capability,
           title: `Confirm ${toolName}`,
-          description: `Speed wants to run ${toolName}${summaryTarget}.`,
+          description: `Unknown AI wants to run ${toolName}${summaryTarget}.`,
           details: {
             tool: toolName,
             capability,
@@ -212,7 +212,7 @@ export async function dispatchLiveToolCall(
       }
     }
 
-    console.log(`[MYRAA Tool] Executing verified ${toolName} (cap=${capability}, risk=${riskLevel})...`);
+    console.log(`[UNKNOWN AI Tool] Executing verified ${toolName} (cap=${capability}, risk=${riskLevel})...`);
     const execution = await toolExecutor.execute(toolName, args, {
       correlationId: `${connectionId}:${fc.id}`,
       projectRoot,

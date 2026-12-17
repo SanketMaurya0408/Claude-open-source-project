@@ -101,13 +101,13 @@ export function resolveWhisperConfig(
   options: LocalSttOptions = {},
   searchDirs?: string[],
 ): { cliPath: string; modelPath: string } {
-  let cliPath = (options.whisperCliPath || process.env.MYRAA_WHISPER_CLI || "").trim();
-  let modelPath = (options.whisperModelPath || process.env.MYRAA_WHISPER_MODEL || "").trim();
+  let cliPath = (options.whisperCliPath || process.env.UNKNOWN_AI_WHISPER_CLI || "").trim();
+  let modelPath = (options.whisperModelPath || process.env.UNKNOWN_AI_WHISPER_MODEL || "").trim();
 
   if (!cliPath || !modelPath) {
     const candidates = searchDirs ?? [
-      process.env.MYRAA_DATA_DIR ? path.join(process.env.MYRAA_DATA_DIR, "whisper") : "",
-      process.env.APPDATA ? path.join(process.env.APPDATA, "Speed", "whisper") : "",
+      process.env.UNKNOWN_AI_DATA_DIR ? path.join(process.env.UNKNOWN_AI_DATA_DIR, "whisper") : "",
+      process.env.APPDATA ? path.join(process.env.APPDATA, "Unknown AI", "whisper") : "",
       process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "whisper") : "",
       path.join(process.cwd(), "whisper"),
       "C:\\tools\\whisper",
@@ -180,7 +180,7 @@ async function recognizeViaWhisperCli(wav: Buffer, signal?: AbortSignal, options
   const { cliPath, modelPath } = resolveWhisperConfig(options);
   if (!cliPath || !modelPath || !fs.existsSync(cliPath) || !fs.existsSync(modelPath)) return "";
 
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-whisper-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-whisper-"));
   const wavPath = path.join(tempDir, "turn.wav");
   fs.writeFileSync(wavPath, wav);
   try {

@@ -4,7 +4,7 @@ import path from "path";
 import { GoogleGenAI } from "@google/genai";
 import type { ApiHubService, ApiProviderStatus } from "./api_hub";
 import type { CognitiveRuntime, GoalPlanner, ToolExecutor, ToolRegistry } from "./cognition";
-import type { MyraaRuntime } from "./runtime/myraaRuntime";
+import type { UnknownAiRuntime } from "./runtime/unknownAiRuntime";
 import { buildOnboardingConfig } from "./runtime/onboarding";
 import {
   CLOUD_MEMORY_DISCLOSURE,
@@ -19,7 +19,7 @@ import { ScreenVisionPipeline } from "./server_screenVision";
 import { registerDesktopAndSystemRoutes } from "./server_routes_desktop";
 
 export interface ServerRoutesDeps {
-  runtime: MyraaRuntime;
+  runtime: UnknownAiRuntime;
   cognition: CognitiveRuntime;
   apiHub: ApiHubService;
   toolRegistry: ToolRegistry;
@@ -135,7 +135,7 @@ export function registerServerRoutes(app: Express, deps: ServerRoutesDeps): void
     }
   });
 
-  if (!["0", "false", "no", "off"].includes(String(process.env.MYRAA_API_CATALOGUE_SYNC || "true").toLowerCase())) {
+  if (!["0", "false", "no", "off"].includes(String(process.env.UNKNOWN_AI_API_CATALOGUE_SYNC || "true").toLowerCase())) {
     void apiHub.sync(false).then((summary) => {
       logStartup(`API_CATALOGUE_READY providers=${summary.providerCount} categories=${summary.categories}`);
     }).catch((error) => {

@@ -32,7 +32,7 @@ test("important deletion warns while a trivial window event is ignored", async (
     source: "filesystem",
     importance: 0.98,
     confidence: 0.96,
-    metadata: { path: "F:/MYRAA/myraa-ai-assistant", risk: 0.99, urgency: 0.96 },
+    metadata: { path: "F:/Unknown AI/unknown-ai-assistant", risk: 0.99, urgency: 0.96 },
   });
   const deletionSituation = situationModel.apply(deletion);
   const deletionAttention = attention.assess(deletion, deletionSituation);
@@ -75,9 +75,9 @@ test("recent equivalent warnings are suppressed unless urgency increases", () =>
 test("situation model retains interruption and contextual silence state", () => {
   const bus = new CognitiveEventBus();
   const situation = new SituationModel();
-  situation.apply(bus.normalize({ type: "conversation.myraa_started_speaking", source: "conversation" }));
+  situation.apply(bus.normalize({ type: "conversation.unknown_ai_started_speaking", source: "conversation" }));
   situation.apply(bus.normalize({ type: "conversation.user_started_speaking", source: "conversation" }));
-  assert.equal(situation.getSnapshot().myraaWasInterrupted, true);
+  assert.equal(situation.getSnapshot().unknownAiWasInterrupted, true);
   situation.apply(bus.normalize({
     type: "conversation.user_stopped_speaking",
     source: "conversation",
@@ -87,18 +87,18 @@ test("situation model retains interruption and contextual silence state", () => 
 });
 
 test("structured memory retrieves by project and gives explicit correction priority", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-memory-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-memory-test-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const store = new StructuredMemoryStore(path.join(dir, "memory.json"));
   await store.initialize();
   const wrong = await store.add({
     kind: "semantic",
-    content: "ALTREX is inside MYRAA.",
+    content: "ALTREX is inside Unknown AI.",
     projectId: "ALTREX",
     source: "conversation",
     confidence: 0.6,
   });
-  const correction = await store.correct(wrong.id, "ALTREX is not inside MYRAA.", { projectId: "ALTREX" });
+  const correction = await store.correct(wrong.id, "ALTREX is not inside Unknown AI.", { projectId: "ALTREX" });
   await store.add({
     kind: "project",
     content: "NEXTRON uses a separate repository.",
@@ -112,7 +112,7 @@ test("structured memory retrieves by project and gives explicit correction prior
 });
 
 test("goal manager respects dependencies, completion, and cancellation", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-goal-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-goal-test-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const manager = new GoalManager(path.join(dir, "goals.json"));
   await manager.initialize();
@@ -156,7 +156,7 @@ test("tool executor allows reads, confirms destructive actions, and can cancel w
 
   const read = await executor.execute("readFile", { path: "notes.txt" });
   assert.equal(read.success, true);
-  const deletion = await executor.execute("deleteFile", { path: "F:/MYRAA", permanent: true });
+  const deletion = await executor.execute("deleteFile", { path: "F:/Unknown AI", permanent: true });
   assert.equal(deletion.status, "confirmation_required");
   assert.equal(calls, 1);
   const confirmed = await executor.confirm(deletion.confirmationId!);
@@ -238,7 +238,7 @@ test("model router deduplicates, caches, and uses one bounded fallback", async (
 });
 
 test("skills require verification and improve only from recorded outcomes", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-skill-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-skill-test-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const skills = new SkillManager(path.join(dir, "skills.json"));
   await skills.initialize();
@@ -293,12 +293,12 @@ test("planner validates a bounded dependency-ordered model plan", async () => {
   const planner = new GoalPlanner(router, 5);
   const tasks = await planner.plan({
     id: "goal",
-    objective: "Upgrade MYRAA safely",
+    objective: "Upgrade Unknown AI safely",
     constraints: ["Preserve the UI"],
     successCriteria: ["Tests pass"],
     priority: 0.9,
     status: "planning",
-    projectId: "MYRAA",
+    projectId: "Unknown AI",
     tasks: [],
     blockers: [],
     createdAt: new Date().toISOString(),
@@ -327,7 +327,7 @@ test("ToolRegistry enforces screen_awareness, browser, filesystem_write, and exe
   assert.equal(registry.get("copyFile")?.permission, "filesystem_write");
   assert.equal(registry.assessRisk("openPath", { path: "app.exe", allow_executable: true }), 4);
 
-  const config = loadCognitionConfig({ MYRAA_PERMISSION_SCREEN_AWARENESS: "false" } as NodeJS.ProcessEnv);
+  const config = loadCognitionConfig({ UNKNOWN_AI_PERMISSION_SCREEN_AWARENESS: "false" } as NodeJS.ProcessEnv);
   const executor = new ToolExecutor({
     config,
     registry,
@@ -342,7 +342,7 @@ test("ToolRegistry enforces screen_awareness, browser, filesystem_write, and exe
 });
 
 test("structured memory blocks hard credentials across add, importLegacy, and CognitiveRuntime", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-cog-memsec-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-cog-memsec-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
 
   const store = new StructuredMemoryStore(path.join(dir, "memories.v1.json"));
@@ -392,7 +392,7 @@ test("structured memory blocks hard credentials across add, importLegacy, and Co
 });
 
 test("GoalManager and ConfirmationStore guard non-finite numeric parameters and recover invalid expiries", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-goal-nan-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-goal-nan-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
 
   const manager = new GoalManager(path.join(dir, "goals.json"));

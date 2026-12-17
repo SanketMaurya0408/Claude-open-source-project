@@ -1,19 +1,19 @@
 /**
- * MYRAA's holographic stage.
+ * Unknown AI's holographic stage.
  *
  * Composites:
  *   - Ambient backdrop glow (CSS)
  *   - Jarvis Arc Reactor Core (Futuristic audio-reactive holographic HUD)
- *   - OR 3D character (MyraaCharacter)
+ *   - OR 3D character (UnknownAiCharacter)
  *   - Foreground holographic particles (2D canvas)
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { MyraaAudioSession, LiveState } from "../lib/audio";
-import { MyraaCharacter } from "../character/MyraaCharacter";
+import { UnknownAiAudioSession, LiveState } from "../lib/audio";
+import { UnknownAiCharacter } from "../character/UnknownAiCharacter";
 import { JarvisArcReactor } from "./jarvis/JarvisArcReactor";
 import type { CharacterActivity } from "../character/behaviour/behaviours";
 
-export type MyraaEmotion =
+export type UnknownAiEmotion =
   | "idle"
   | "happy"
   | "excited"
@@ -26,11 +26,11 @@ export type MyraaEmotion =
   | "embarrassed"
   | "playful";
 
-interface MyraaCoreVisualizerProps {
-  session: MyraaAudioSession | null;
+interface UnknownAiCoreVisualizerProps {
+  session: UnknownAiAudioSession | null;
   state: LiveState;
   themeColor: string;
-  activeEmotion?: MyraaEmotion;
+  activeEmotion?: UnknownAiEmotion;
   characterState: "idle" | "thinking" | "talking";
   /** Reflected material highlights, mapped from the user setting (0..2). */
   reflectionStrength?: number;
@@ -61,7 +61,7 @@ function getGlowColors(themeColor: string) {
   }
 }
 
-export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
+export const UnknownAiCoreVisualizer: React.FC<UnknownAiCoreVisualizerProps> = ({
   session,
   state,
   themeColor,
@@ -82,7 +82,7 @@ export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
 
   // Default to JARVIS mode unless the user explicitly chose 3D character
   const [internalUiMode, setInternalUiMode] = useState<"jarvis" | "character">(() => {
-    const saved = localStorage.getItem("myraa_ui_mode");
+    const saved = localStorage.getItem("unknown_ai_ui_mode");
     return saved === "character" ? "character" : "jarvis";
   });
 
@@ -91,7 +91,7 @@ export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
   const handleModeChange = (mode: "jarvis" | "character") => {
     setInternalUiMode(mode);
     onUiModeChange?.(mode);
-    localStorage.setItem("myraa_ui_mode", mode);
+    localStorage.setItem("unknown_ai_ui_mode", mode);
   };
 
   // The character listens whenever the mic is live and she is not busy.
@@ -104,7 +104,7 @@ export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
   // Mirror state to the desktop companion window (same origin).
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
-    const channel = new BroadcastChannel("myraa-character-state");
+    const channel = new BroadcastChannel("unknown-ai-character-state");
     channel.postMessage({ activity, emotion: activeEmotion, characterId });
     return () => channel.close();
   }, [activity, activeEmotion, characterId]);
@@ -251,7 +251,7 @@ export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
       ) : (
         <>
           <div className="absolute inset-0 z-10">
-            <MyraaCharacter
+            <UnknownAiCharacter
               desktopOnlyWhenPotato
               applySavedStagePose
               liveSyncStagePose
@@ -264,7 +264,7 @@ export const MyraaCoreVisualizer: React.FC<MyraaCoreVisualizerProps> = ({
             />
           </div>
           <canvas
-            id="myraa-hologram-living-canvas"
+            id="unknown-ai-hologram-living-canvas"
             ref={canvasRef}
             className="absolute inset-0 w-full h-full pointer-events-none z-20"
           />

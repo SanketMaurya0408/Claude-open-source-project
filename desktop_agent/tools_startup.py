@@ -1,10 +1,10 @@
 """
-Windows auto-start management for MYRAA (V2).
+Windows auto-start management for Unknown AI (V2).
 
 Manages a single registry entry under
-    HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Myraa
-which points directly at the packaged MYRAA executable. Source-development
-builds fall back to start-myraa-silent.bat. HKCU is used (no admin rights
+    HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Unknown AI
+which points directly at the packaged Unknown AI executable. Source-development
+builds fall back to start-unknown-ai-silent.bat. HKCU is used (no admin rights
 required) and the change is per-user.
 
 Tools:
@@ -25,8 +25,8 @@ from typing import Any, Dict
 from .registry import ToolError, register
 
 RUN_KEY_PATH = r"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
-VALUE_NAME = "Myraa"
-SILENT_LAUNCHER = "start-myraa-silent.bat"
+VALUE_NAME = "Unknown AI"
+SILENT_LAUNCHER = "start-unknown-ai-silent.bat"
 
 
 def _project_root() -> str:
@@ -51,7 +51,7 @@ def _resolve_dev_python() -> str:
 
 def _ensure_launcher_exists() -> str:
     """
-    Make sure start-myraa-silent.bat exists in the project root.
+    Make sure start-unknown-ai-silent.bat exists in the project root.
     If missing, write a minimal silent launcher so auto-start never breaks.
     """
     path = _launcher_path()
@@ -73,7 +73,7 @@ def _ensure_launcher_exists() -> str:
             "timeout /t 3 /nobreak >nul",
             "start \"\" /B npm run dev",
             "timeout /t 6 /nobreak >nul",
-            f'start "" "http://localhost:{os.environ.get("MYRAA_PORT", "3000").strip() or "3000"}"',
+            f'start "" "http://localhost:{os.environ.get("UNKNOWN_AI_PORT", "3000").strip() or "3000"}"',
             "",
         ]
     )
@@ -88,11 +88,11 @@ def _ensure_launcher_exists() -> str:
 def _startup_command() -> tuple[str, str]:
     """Return (registry command, display target) for this runtime.
 
-    Electron supplies MYRAA_EXECUTABLE only in a packaged build. Using that
+    Electron supplies UNKNOWN_AI_EXECUTABLE only in a packaged build. Using that
     path keeps auto-start independent of Node, npm, Python, project folders,
     and terminal windows.
     """
-    packaged_executable = os.environ.get("MYRAA_EXECUTABLE", "").strip().strip('"')
+    packaged_executable = os.environ.get("UNKNOWN_AI_EXECUTABLE", "").strip().strip('"')
     if packaged_executable and os.path.isfile(packaged_executable):
         return f'"{packaged_executable}"', packaged_executable
     launcher = _ensure_launcher_exists()
@@ -150,7 +150,7 @@ def enable_auto_start(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ToolError(f"Could not write startup registry entry: {e}") from e
 
     return {
-        "result": "Auto-start enabled. Speed will launch silently on next Windows login.",
+        "result": "Auto-start enabled. Unknown AI will launch silently on next Windows login.",
         "enabled": True,
         "launcher": launcher,
         "registry_key": f"HKCU\\{RUN_KEY_PATH}\\{VALUE_NAME}",
@@ -178,7 +178,7 @@ def disable_auto_start(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ToolError(f"Could not remove startup registry entry: {e}") from e
 
     return {
-        "result": "Auto-start disabled. Speed will no longer launch on login.",
+        "result": "Auto-start disabled. Unknown AI will no longer launch on login.",
         "enabled": False,
     }
 
@@ -192,7 +192,7 @@ def get_auto_start_status(args: Dict[str, Any]) -> Dict[str, Any]:
     enabled = value is not None
     return {
         "result": (
-            "Auto-start is ENABLED. Speed launches on Windows login."
+            "Auto-start is ENABLED. Unknown AI launches on Windows login."
             if enabled
             else "Auto-start is DISABLED."
         ),

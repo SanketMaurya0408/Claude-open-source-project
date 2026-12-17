@@ -54,7 +54,7 @@ export class SocialInitiativeEngine {
 
     if (repeated) return { decision: "DROP", opportunity, semanticKey };
     if (at < this.quietUntil && thought.urgency < 0.9) return { decision: "WAIT", opportunity, semanticKey };
-    if (situation.userSpeaking || situation.myraaSpeaking || situation.userActivity === "away") {
+    if (situation.userSpeaking || situation.unknownAiSpeaking || situation.userActivity === "away") {
       return { decision: "REVISIT_LATER", opportunity, semanticKey };
     }
     const effectiveSpeakThreshold = context.activeConversation
@@ -117,7 +117,7 @@ function semanticKeyFor(thought: ThoughtCandidate): string {
 
 function inferInterruptionCost(situation: SituationSnapshot): number {
   if (situation.userSpeaking) return 1;
-  if (situation.myraaSpeaking) return 0.9;
+  if (situation.unknownAiSpeaking) return 0.9;
   if (situation.userActivity === "away") return 0.95;
   const app = `${situation.activeApp || ""} ${situation.activeWindow || ""}`.toLowerCase();
   if (/obs|premiere|resolve|game|youtube|netflix|meet|zoom|record|presentation/.test(app)) return 0.85;

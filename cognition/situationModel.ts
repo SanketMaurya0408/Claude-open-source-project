@@ -23,8 +23,8 @@ export class SituationModel {
       currentTaskId: null,
       userActivity: "active",
       userSpeaking: false,
-      myraaSpeaking: false,
-      myraaWasInterrupted: false,
+      unknownAiSpeaking: false,
+      unknownAiWasInterrupted: false,
       silenceStartedAt: null,
       silenceSeconds: 0,
       openApplications: [],
@@ -59,23 +59,23 @@ export class SituationModel {
         this.snapshot.userSpeaking = true;
         this.snapshot.silenceStartedAt = null;
         this.snapshot.silenceSeconds = 0;
-        if (this.snapshot.myraaSpeaking) this.snapshot.myraaWasInterrupted = true;
+        if (this.snapshot.unknownAiSpeaking) this.snapshot.unknownAiWasInterrupted = true;
         break;
       case "conversation.user_stopped_speaking":
         this.snapshot.userSpeaking = false;
         this.snapshot.silenceStartedAt = event.timestamp;
         break;
-      case "conversation.myraa_started_speaking":
-        this.snapshot.myraaSpeaking = true;
-        this.snapshot.myraaWasInterrupted = false;
+      case "conversation.unknown_ai_started_speaking":
+        this.snapshot.unknownAiSpeaking = true;
+        this.snapshot.unknownAiWasInterrupted = false;
         break;
-      case "conversation.myraa_stopped_speaking":
+      case "conversation.unknown_ai_stopped_speaking":
       case "conversation.turn_completed":
-        this.snapshot.myraaSpeaking = false;
+        this.snapshot.unknownAiSpeaking = false;
         break;
-      case "conversation.user_interrupted_myraa":
-        this.snapshot.myraaSpeaking = false;
-        this.snapshot.myraaWasInterrupted = true;
+      case "conversation.user_interrupted_unknown_ai":
+        this.snapshot.unknownAiSpeaking = false;
+        this.snapshot.unknownAiWasInterrupted = true;
         break;
       case "desktop.active_window_changed":
         if (typeof meta.title === "string") this.snapshot.activeWindow = meta.title;
@@ -166,8 +166,8 @@ export class SituationModel {
 
 function stateForEvent(type: string, fallback: CognitiveState): CognitiveState {
   if (type === "conversation.user_started_speaking") return "LISTENING";
-  if (type === "conversation.user_interrupted_myraa") return "INTERRUPTED";
-  if (type === "conversation.myraa_started_speaking") return "SPEAKING";
+  if (type === "conversation.user_interrupted_unknown_ai") return "INTERRUPTED";
+  if (type === "conversation.unknown_ai_started_speaking") return "SPEAKING";
   if (type.startsWith("tool.") || type.startsWith("desktop.action_")) return "ACTING";
   if (type.startsWith("memory.")) return "LEARNING";
   if (type.startsWith("goal.plan")) return "PLANNING";

@@ -1,5 +1,5 @@
 /**
- * Audio handling utility for Myraa Live API Voice stream.
+ * Audio handling utility for Unknown AI Live API Voice stream.
  * Handles:
  * - 16kHz layout sampling for microphone stream.
  * - Raw Little Endian Int16 PCM translation.
@@ -148,7 +148,7 @@ function base64ToUint8Array(base64: string): Uint8Array {
   return bytes;
 }
 
-export class MyraaAudioSession {
+export class UnknownAiAudioSession {
   private ws: WebSocket | null = null;
   
   // Audios contexts (separate to match exact required sample rates)
@@ -243,7 +243,7 @@ export class MyraaAudioSession {
     if (!trimmed) return;
 
     if (this.currentState === "speaking") {
-      this.emitConversationEvent("user_interrupted_myraa");
+      this.emitConversationEvent("user_interrupted_unknown_ai");
       this.handleInterruption();
     }
 
@@ -281,7 +281,7 @@ export class MyraaAudioSession {
       this.ws.binaryType = "blob";
 
       this.ws.onopen = async () => {
-        console.log("[Myraa] Connected to server side WS bridge");
+        console.log("[Unknown AI] Connected to server side WS bridge");
         try {
           // Guard against early user disconnect during connection setup
           if (!this.isActivated) return;
@@ -332,7 +332,7 @@ export class MyraaAudioSession {
           // expose getUserMedia even though the main UI itself renders normally.
           if (!navigator.mediaDevices?.getUserMedia) {
             throw new Error(
-              "Microphone access is unavailable in this browser. Open MYRAA in Chrome at http://localhost:3000 and allow microphone access.",
+              "Microphone access is unavailable in this browser. Open Unknown AI in Chrome at http://localhost:3000 and allow microphone access.",
             );
           }
           const baseAudioConstraints: MediaTrackConstraints = {
@@ -418,14 +418,14 @@ export class MyraaAudioSession {
             if (data.code === "INVALID_API_KEY") {
               // Keep the current screen stable so the user can read the error.
               // The key gate will be shown naturally on the next app launch.
-              console.warn("[Myraa] Gemini rejected the configured API key.");
+              console.warn("[Unknown AI] Gemini rejected the configured API key.");
             }
             return;
           }
 
           // Handle server-side states
           if (data.type === "status") {
-            console.log("[Myraa WS Status]:", data.status);
+            console.log("[Unknown AI WS Status]:", data.status);
             if (data.status === "connecting_gemini") {
               // Wait for Gemini Live connection
             } else if (data.status === "connected") {
@@ -443,14 +443,14 @@ export class MyraaAudioSession {
             this.playAudioPCMChunk(data.audio);
           }
 
-          // Handle interruption signal (e.g. user talked over Myraa)
+          // Handle interruption signal (e.g. user talked over Unknown AI)
           if (data.type === "interrupted") {
             this.handleInterruption();
           }
 
           // Turn complete
           if (data.type === "turnComplete") {
-            // Once Myraa completes speaking, change visual state back to listening
+            // Once Unknown AI completes speaking, change visual state back to listening
             setTimeout(() => {
               if (this.activeSources.length === 0 && this.currentState === "speaking") {
                 this.setState("listening");
@@ -548,14 +548,14 @@ export class MyraaAudioSession {
     for (let i = 0; i < samples.length; i++) energy += samples[i] * samples[i];
     const rms = Math.sqrt(energy / Math.max(1, samples.length));
     const timestamp = performance.now();
-    const myraaOutputActive = this.currentState === "speaking" || this.activeSources.length > 0;
+    const unknownAiOutputActive = this.currentState === "speaking" || this.activeSources.length > 0;
 
     // Full-duplex speaker playback can leak back into the microphone even with
     // browser echo cancellation enabled. Do not feed that echo to Gemini. A
     // short guard protects the opening words; after it, a louder sustained
     // signal is still accepted as a genuine human barge-in.
     if (
-      myraaOutputActive
+      unknownAiOutputActive
       && this.outputSpeechStartedAt > 0
       && timestamp - this.outputSpeechStartedAt < this.bargeInGuardMs
     ) {
@@ -563,28 +563,28 @@ export class MyraaAudioSession {
       return false;
     }
 
-    const outputRms = myraaOutputActive ? this.readOutputRms() : 0;
-    const threshold = myraaOutputActive
+    const outputRms = unknownAiOutputActive ? this.readOutputRms() : 0;
+    const threshold = unknownAiOutputActive
       ? Math.max(
           this.bargeInVoiceThreshold,
           Math.min(0.1, outputRms * 0.32 + 0.012),
         )
       : this.voiceThreshold;
-    const requiredFrames = myraaOutputActive ? this.bargeInStartFrames : this.voiceStartFrames;
+    const requiredFrames = unknownAiOutputActive ? this.bargeInStartFrames : this.voiceStartFrames;
 
     if (rms >= threshold) {
       this.lastVoiceAt = timestamp;
       this.voiceFrames += 1;
       if (!this.userSpeaking && this.voiceFrames >= requiredFrames) {
-        const interruptedMyraa = myraaOutputActive;
+        const interruptedUnknownAi = unknownAiOutputActive;
         this.userSpeaking = true;
-        if (interruptedMyraa) {
-          this.emitConversationEvent("user_interrupted_myraa", rms);
+        if (interruptedUnknownAi) {
+          this.emitConversationEvent("user_interrupted_unknown_ai", rms);
           this.handleInterruption();
         }
         this.emitConversationEvent("user_started_speaking", rms);
       }
-      return !myraaOutputActive || this.userSpeaking;
+      return !unknownAiOutputActive || this.userSpeaking;
     }
 
     this.voiceFrames = 0;
@@ -592,7 +592,7 @@ export class MyraaAudioSession {
       this.userSpeaking = false;
       this.emitConversationEvent("user_stopped_speaking", rms);
     }
-    return !myraaOutputActive || this.userSpeaking;
+    return !unknownAiOutputActive || this.userSpeaking;
   }
 
   private readOutputRms(): number {

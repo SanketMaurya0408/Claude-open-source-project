@@ -115,7 +115,7 @@ describe("PHASE 3 & 6: Agent Reliability, Security & PowerShell Quoting", () => 
     const { ActionExecutor } = await import("../agent/actions/executor");
     const { DownloadManager } = await import("../agent/downloads");
 
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-dedupe-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-dedupe-"));
     const desktop = new FakeDesktop();
     const planner = new ScriptedPlanner();
     const store = new TaskStore({ dataDir: dir });

@@ -11,10 +11,10 @@
  *   reports where her feet / seat are so the window lands exactly on the
  *   surface she uses.
  * - A thin contour and a soft shadow keep her readable on any wallpaper.
- * - Activity and emotion mirror the main MYRAA window (BroadcastChannel).
+ * - Activity and emotion mirror the main Unknown AI window (BroadcastChannel).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { MyraaCharacter } from '../character/MyraaCharacter';
+import { UnknownAiCharacter } from '../character/UnknownAiCharacter';
 import type { CharacterSystem } from '../character/core/CharacterSystem';
 import type { CharacterActivity } from '../character/behaviour/behaviours';
 import { CompanionActor, type ActorCommand, type ActorMetrics } from './CompanionActor';
@@ -33,8 +33,8 @@ interface CompanionBridge {
   on(channel: string, callback: (payload: any) => void): () => void;
 }
 
-const bridge = (window as unknown as { myraa?: { companion?: CompanionBridge } }).myraa?.companion ?? null;
-export const COMPANION_CHANNEL = 'myraa-character-state';
+const bridge = (window as unknown as { unknownAi?: { companion?: CompanionBridge } }).unknownAi?.companion ?? null;
+export const COMPANION_CHANNEL = 'unknown-ai-character-state';
 
 /** Wallpaper contrast: a crisp dark contour plus a soft drop shadow. */
 function standOutFilter(amount: number): string {
@@ -219,7 +219,7 @@ export const CompanionApp: React.FC = () => {
         />
       )}
       <div className="absolute inset-0" style={{ filter: standOutFilter(standOut) }}>
-        <MyraaCharacter
+        <UnknownAiCharacter
           clothInteraction={false}
           unloadWhenHidden={false}
           key={characterId ?? 'default'}

@@ -1,4 +1,4 @@
-"""Lightweight local desktop observation for MYRAA's event-driven runtime.
+"""Lightweight local desktop observation for Unknown AI's event-driven runtime.
 
 The snapshot contains metadata only: active window/app names, visible app names,
 disk capacity, download file metadata, and idle time. It never captures screen

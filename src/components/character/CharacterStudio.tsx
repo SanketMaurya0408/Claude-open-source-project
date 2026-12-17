@@ -8,7 +8,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Boxes, Hand, Layers, PersonStanding, Wind, ClipboardCheck, X, Upload, Loader2, Star } from 'lucide-react';
-import { MyraaCharacter } from '../../character/MyraaCharacter';
+import { UnknownAiCharacter } from '../../character/UnknownAiCharacter';
 import type { CharacterSystem } from '../../character/core/CharacterSystem';
 import { listAllCharacters, isBuiltInCharacter, type CharacterListing } from '../../character/config/registry';
 import type { CharacterProfile } from '@/shared/character/profile';
@@ -112,7 +112,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
     try {
       const next = await studioApi.patchSettings({ character: patch });
       setSettings(next);
-      window.dispatchEvent(new CustomEvent('myraa:app-settings', { detail: next }));
+      window.dispatchEvent(new CustomEvent('unknown-ai:app-settings', { detail: next }));
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -290,7 +290,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
   };
 
   const browse = async () => {
-    const bridge = (window as unknown as { myraa?: { pickCharacterSource?: () => Promise<string | null> } }).myraa;
+    const bridge = (window as unknown as { unknownAi?: { pickCharacterSource?: () => Promise<string | null> } }).unknownAi;
     if (!bridge?.pickCharacterSource) {
       setMessage('Paste the full path of a .zip, folder or .pmx file (the file picker is available in the desktop app).');
       return;
@@ -309,9 +309,9 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
       if (stagePatch) syncedStageKeyRef.current = stagePoseKey(stagePatch.seat, stagePatch.stagePose);
       const next = await studioApi.patchSettings({ character: { activeCharacterId: characterId, ...(stagePatch ?? {}) } });
       setSettings(next);
-      window.dispatchEvent(new CustomEvent('myraa:app-settings', { detail: next }));
+      window.dispatchEvent(new CustomEvent('unknown-ai:app-settings', { detail: next }));
       onActiveCharacterChange?.(characterId);
-      setMessage(`${characters.find((c) => c.id === characterId)?.displayName ?? characterId} is now MYRAA's character.`);
+      setMessage(`${characters.find((c) => c.id === characterId)?.displayName ?? characterId} is now Unknown AI's character.`);
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -511,7 +511,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
               {importing ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} Import
             </button>
           </div>
-          <p className="text-[10px] leading-snug text-slate-500">Imported models stay in your local MYRAA data folder and are never bundled or uploaded.</p>
+          <p className="text-[10px] leading-snug text-slate-500">Imported models stay in your local Unknown AI data folder and are never bundled or uploaded.</p>
         </div>
       </aside>
 
@@ -553,7 +553,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
               onClick={makeActive}
               className="rounded-md border border-amber-400/40 px-2 py-1 text-amber-200 hover:bg-amber-500/10 disabled:opacity-40"
             >
-              {isActiveCompanion ? 'Active character' : 'Use as MYRAA'}
+              {isActiveCompanion ? 'Active character' : 'Use as Unknown AI'}
             </button>
             {onClose && (
               <button
@@ -598,7 +598,7 @@ export const CharacterStudio: React.FC<CharacterStudioProps> = ({ initialCharact
             </div>
           )}
           {characterId && (
-            <MyraaCharacter
+            <UnknownAiCharacter
               clothInteraction={false}
               applySavedStagePose="ifActive"
               liveSyncStagePose={false}

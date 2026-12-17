@@ -25,7 +25,7 @@ interface MockWindowRect {
 }
 
 function createCompanionHarness({ windows = [], autoRespond = true }: { windows?: MockWindowRect[]; autoRespond?: boolean } = {}) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-companion-test-"));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-companion-test-"));
   const sentToRenderer: Array<{ channel: string; payload: any }> = [];
   const sentToBackend: any[] = [];
   const savedPatches: any[] = [];

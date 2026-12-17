@@ -17,7 +17,7 @@ interface VoiceDockProps {
 
 /** Bottom interaction dock: typed chat input, live speech waveform, and primary connection orb. */
 export function VoiceDock({
-  assistantName = "Speed",
+  assistantName = "Unknown AI",
   state,
   textMessage,
   isSendingText,

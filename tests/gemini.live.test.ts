@@ -1,5 +1,5 @@
 /**
- * Real Gemini integration checks. Opt-in: MYRAA_LIVE_TESTS=1 (uses the
+ * Real Gemini integration checks. Opt-in: UNKNOWN_AI_LIVE_TESTS=1 (uses the
  * configured API key and a handful of very small requests).
  */
 import "dotenv/config";
@@ -14,11 +14,11 @@ import { ModelRouter } from "../models/router";
 import { ModelError } from "../models/types";
 import { getGeminiApiKey } from "../server_paths";
 
-const enabled = process.env.MYRAA_LIVE_TESTS === "1" && Boolean(getGeminiApiKey());
-const skip = enabled ? false : "set MYRAA_LIVE_TESTS=1 with a Gemini key";
+const enabled = process.env.UNKNOWN_AI_LIVE_TESTS === "1" && Boolean(getGeminiApiKey());
+const skip = enabled ? false : "set UNKNOWN_AI_LIVE_TESTS=1 with a Gemini key";
 
 async function router(brain = "gemini-3.5-flash") {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-live-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-live-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "selection.json"), JSON.stringify({ brain, fallbackAllowed: false }));
   const registry = new ModelRegistry(dir, (name) => (name === "provider:gemini" ? getGeminiApiKey() : undefined));

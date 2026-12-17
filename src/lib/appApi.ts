@@ -1,5 +1,5 @@
 /**
- * Typed client for the runtime REST API (runtime/myraaRuntime.ts) and the
+ * Typed client for the runtime REST API (runtime/unknownAiRuntime.ts) and the
  * `/events` WebSocket. Everything here is renderer-safe: the backend never
  * returns secrets, and nothing in this file sends or stores one except
  * `saveProviderKey`, which posts the key once and keeps no copy.
@@ -207,7 +207,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new Error("MYRAA backend returned an invalid response.");
+    throw new Error("Unknown AI backend returned an invalid response.");
   }
   if (!res.ok) throw new Error((data as { error?: string } | null)?.error || `Request failed (${res.status}).`);
   return data as T;

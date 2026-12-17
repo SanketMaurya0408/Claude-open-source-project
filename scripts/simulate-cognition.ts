@@ -8,20 +8,20 @@ const defaultEvent: CognitiveEventInput = {
   source: "simulation",
   importance: 0.98,
   confidence: 0.95,
-  projectId: "MYRAA",
+  projectId: "Unknown AI",
   metadata: {
-    path: "F:/MYRAA TO 3D/myraa-ai-assistant",
+    path: "F:/Unknown AI TO 3D/unknown-ai-assistant",
     risk: 0.99,
     urgency: 0.96,
     relevance: 0.98,
-    reason: "possible accidental deletion of the active MYRAA project",
+    reason: "possible accidental deletion of the active Unknown AI project",
   },
 };
 
 async function main() {
   const supplied = process.argv[2];
   const input = supplied ? JSON.parse(supplied) as CognitiveEventInput : defaultEvent;
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-cognition-sim-"));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-cognition-sim-"));
   try {
     const runtime = new CognitiveRuntime({ dataDir, projectRoot: process.cwd() });
     await runtime.initialize();

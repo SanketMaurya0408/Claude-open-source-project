@@ -42,9 +42,9 @@ export default defineConfig(() => {
         ? null
         : {
             // These are mutable runtime files, not application source. Watching
-            // them causes a full refresh whenever MYRAA saves memory or logs.
+            // them causes a full refresh whenever Unknown AI saves memory or logs.
             ignored: [
-              '**/.myraa-data/**',
+              '**/.unknown-ai-data/**',
               '**/cognition/*.json',
               '**/logs/**',
               '**/memories.json',

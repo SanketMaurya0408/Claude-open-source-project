@@ -21,7 +21,7 @@ function normalizePort(rawPort: string, protocol: string): string {
   return protocol === "https:" ? "443" : "80";
 }
 
-/** Allow same-port loopback HTTP requests from Speed windows; reject cross-port origins and sandboxed `Origin: null` frames unless authenticated. */
+/** Allow same-port loopback HTTP requests from Unknown AI windows; reject cross-port origins and sandboxed `Origin: null` frames unless authenticated. */
 export function isAuthorizedLocalHttpOrigin(params: {
   host: string;
   origin: string;

@@ -1,7 +1,7 @@
 /**
- * MYRAA Settings Store — persistent user preferences (V2).
+ * Unknown AI Settings Store — persistent user preferences (V2).
  *
- * Establishes the persistence pattern for MYRAA: settings are mirrored to
+ * Establishes the persistence pattern for Unknown AI: settings are mirrored to
  * localStorage (instant local read) AND synced to the backend (settings.json)
  * so auto-start / wake-word preferences survive across browsers and the
  * Python desktop agent can read them too.
@@ -12,7 +12,7 @@
 
 import type { PersonalityMode } from "./voice/personalityConfig";
 
-export interface MyraaSettings {
+export interface UnknownAiSettings {
   /** Launch Mr. Friday (backends + browser tab) silently on Windows login. */
   autoStart: boolean;
   /** Enable the always-listening wake-word detector. */
@@ -57,7 +57,7 @@ export interface MyraaSettings {
   cloudMemorySync: boolean;
 }
 
-export const DEFAULT_SETTINGS: MyraaSettings = {
+export const DEFAULT_SETTINGS: UnknownAiSettings = {
   autoStart: false,
   wakeWordEnabled: true,
   alwaysListen: true,
@@ -81,23 +81,23 @@ export const DEFAULT_SETTINGS: MyraaSettings = {
   cloudMemorySync: false,
 };
 
-const STORAGE_KEY = "myraa.settings.v2";
+const STORAGE_KEY = "unknown-ai.settings.v2";
 
 /** Settings keys that the browser should never persist (security). */
-const NEVER_PERSIST: ReadonlySet<keyof MyraaSettings> = new Set([]);
+const NEVER_PERSIST: ReadonlySet<keyof UnknownAiSettings> = new Set([]);
 
 /**
  * Load settings from localStorage, merged over defaults so new keys always
  * have a sane value even when an older payload is present.
  */
-export function loadSettings(): MyraaSettings {
+export function loadSettings(): UnknownAiSettings {
   if (typeof window === "undefined") return { ...DEFAULT_SETTINGS };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    const parsed = JSON.parse(raw) as Partial<MyraaSettings>;
+    const parsed = JSON.parse(raw) as Partial<UnknownAiSettings>;
     const merged = { ...DEFAULT_SETTINGS, ...parsed };
-    if (!merged.wakePhrase || merged.wakePhrase === "hey myraa" || merged.wakePhrase === "hey speed") {
+    if (!merged.wakePhrase || merged.wakePhrase === "hey unknown ai" || merged.wakePhrase === "hey speed") {
       merged.wakePhrase = "Hey Friday";
     }
     const shine = Number(merged.characterShine);
@@ -114,14 +114,14 @@ export function loadSettings(): MyraaSettings {
  * Persist a full or partial settings update to localStorage.
  * Returns the fully merged settings object.
  */
-export function saveSettings(patch: Partial<MyraaSettings>): MyraaSettings {
+export function saveSettings(patch: Partial<UnknownAiSettings>): UnknownAiSettings {
   const current = loadSettings();
-  const next: MyraaSettings = { ...current, ...patch };
+  const next: UnknownAiSettings = { ...current, ...patch };
   if (typeof window !== "undefined") {
     try {
       // Strip any sensitive keys before writing to localStorage.
       const safe: Record<string, unknown> = {};
-      (Object.keys(next) as (keyof MyraaSettings)[]).forEach((k) => {
+      (Object.keys(next) as (keyof UnknownAiSettings)[]).forEach((k) => {
         if (!NEVER_PERSIST.has(k)) safe[k] = next[k];
       });
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
@@ -135,7 +135,7 @@ export function saveSettings(patch: Partial<MyraaSettings>): MyraaSettings {
 }
 
 /** Push settings to the backend (server.ts persists to settings.json). */
-async function syncSettingsToBackend(settings: MyraaSettings): Promise<void> {
+async function syncSettingsToBackend(settings: UnknownAiSettings): Promise<void> {
   try {
     await fetch("/api/settings", {
       method: "POST",

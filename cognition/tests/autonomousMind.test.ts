@@ -19,11 +19,11 @@ async function createHarness(
   t: { after(fn: () => void | Promise<void>): void },
   generator?: DeepThoughtGenerator,
 ): Promise<RuntimeHarness> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-autonomous-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-autonomous-test-"));
   const now = { value: Date.now() };
   const runtime = new CognitiveRuntime({
     dataDir: dir,
-    projectRoot: "F:/MYRAA",
+    projectRoot: "F:/Unknown AI",
     autoStartMind: false,
     mind: {
       minimumFollowupDelayMs: 1_000,
@@ -44,7 +44,7 @@ async function createHarness(
 async function conversation(
   harness: RuntimeHarness,
   user = "I think we'll add vision later, after memory is stable.",
-  myraa = "Haan, pehle memory stable kar lete hain.",
+  unknownAi = "Haan, pehle memory stable kar lete hain.",
 ): Promise<void> {
   await harness.runtime.process({
     type: "conversation.user_input",
@@ -59,7 +59,7 @@ async function conversation(
     source: "conversation",
     timestamp: new Date(harness.now.value).toISOString(),
     importance: 0.5,
-    metadata: { text: myraa },
+    metadata: { text: unknownAi },
   });
 }
 
@@ -77,7 +77,7 @@ function usefulThought(origin: ThoughtCandidate["origin"] = "unfinished_thread")
     socialValue: 0.92,
     confidence: 0.9,
     suggestedAction: origin === "curiosity" ? "ASK" : "SPEAK",
-    relatedTopic: "MYRAA architecture",
+    relatedTopic: "Unknown AI architecture",
     expiresAt: Date.now() + 180_000,
   };
 }
@@ -112,10 +112,10 @@ test("required #2: unresolved conversation creates an endogenous thought after s
   assert.equal(harness.runtime.mind.status().counters.internalThoughtsGenerated, 1);
 });
 
-test("required #3: MYRAA response is followed by autonomous speech with no new user input", async (t) => {
+test("required #3: Unknown AI response is followed by autonomous speech with no new user input", async (t) => {
   const harness = await createHarness(t, async () => usefulThought());
   const speech = new SpeechOrchestrator();
-  const spoken: string[] = ["MYRAA response #1"];
+  const spoken: string[] = ["Unknown AI response #1"];
   const userEventsBefore: string[] = [];
   harness.runtime.setSpeechAvailable(true);
   harness.runtime.onDecision((outcome) => {
@@ -124,7 +124,7 @@ test("required #3: MYRAA response is followed by autonomous speech with no new u
       id: outcome.event.id,
       source: "conversation_continuation",
       thoughtId: String(outcome.event.metadata.thoughtId || ""),
-      deliver: () => spoken.push("MYRAA autonomous speech #2"),
+      deliver: () => spoken.push("Unknown AI autonomous speech #2"),
     });
   });
   await conversation(harness);
@@ -136,11 +136,11 @@ test("required #3: MYRAA response is followed by autonomous speech with no new u
   const userEventsAfter = harness.runtime.events.recent(50)
     .filter((event) => event.type.startsWith("conversation.user_"))
     .map((event) => event.id);
-  assert.deepEqual(spoken, ["MYRAA response #1", "MYRAA autonomous speech #2"]);
+  assert.deepEqual(spoken, ["Unknown AI response #1", "Unknown AI autonomous speech #2"]);
   assert.deepEqual(userEventsAfter, userEventsBefore);
 });
 
-test("required #4: no meaningful thought leaves MYRAA quiet", async (t) => {
+test("required #4: no meaningful thought leaves Unknown AI quiet", async (t) => {
   const harness = await createHarness(t, async () => null);
   harness.runtime.setSpeechAvailable(true);
   let speech = 0;

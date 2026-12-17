@@ -64,7 +64,7 @@ export class DownloadManager {
     const maxBytes = options.maxBytes !== undefined && Number.isFinite(options.maxBytes) && options.maxBytes > 0
       ? options.maxBytes
       : DEFAULT_MAX_DOWNLOAD_BYTES;
-    const response = await safeFetch(url, { signal: options.signal, headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MYRAA/2.0" } });
+    const response = await safeFetch(url, { signal: options.signal, headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Unknown AI/2.0" } });
     if (!response.ok || !response.body) throw new Error(`Download failed: HTTP ${response.status}.`);
     const finalUrl = (response as Response & { finalUrl?: string }).finalUrl || url;
     const mime = response.headers.get("content-type");

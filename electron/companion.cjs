@@ -104,7 +104,7 @@ class CompanionManager {
 
   get assistantName() {
     const name = this.settings?.identity?.assistantName;
-    return typeof name === 'string' && name.trim() ? name.trim() : 'Speed';
+    return typeof name === 'string' && name.trim() ? name.trim() : 'Unknown AI';
   }
 
   selfHwnd() {
@@ -349,7 +349,7 @@ class CompanionManager {
         backgroundThrottling: false,
       },
     });
-    // Restrict companion window strictly to the local Speed origin.
+    // Restrict companion window strictly to the local Unknown AI origin.
     this.win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     this.win.webContents.on('will-navigate', (event, url) => {
       try {
@@ -580,7 +580,7 @@ class CompanionManager {
       .listWindows()
       .filter((w) => {
         if (self && w.hwnd === self) return false;
-        if (w.title === 'MYRAA companion' || String(w.title || '').endsWith(' companion')) return false;
+        if (w.title === 'Unknown AI companion' || String(w.title || '').endsWith(' companion')) return false;
         return true;
       })
       .map((w) => {

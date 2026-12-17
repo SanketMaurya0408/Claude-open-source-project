@@ -1,5 +1,5 @@
 """
-Gaming integrations for Speed:
+Gaming integrations for Unknown AI:
 Scan installed games across Steam, Epic Games, and Windows Start Menu shortcuts,
 and launch games cleanly on voice or text command.
 """

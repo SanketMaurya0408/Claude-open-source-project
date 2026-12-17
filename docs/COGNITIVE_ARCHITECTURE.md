@@ -1,6 +1,6 @@
-# MYRAA cognitive runtime
+# Unknown AI cognitive runtime
 
-This upgrade extends MYRAA's existing application. It does not replace the
+This upgrade extends Unknown AI's existing application. It does not replace the
 React UI, Electron shell, 3D character, voice session, real-PC control, memory
 dashboard, settings panel, or Python desktop tools.
 
@@ -74,7 +74,7 @@ conversation turn.
 
 The existing Gemini Live voice pipeline remains in place. The microphone
 processor now performs lightweight local RMS voice-activity detection. When the
-user starts speaking over MYRAA, queued PCM playback stops immediately and the
+user starts speaking over Unknown AI, queued PCM playback stops immediately and the
 backend receives explicit start/stop/interruption events. The interrupted text
 fragment is retained in cognitive state so the next turn can supersede it.
 
@@ -83,14 +83,14 @@ quiet after a fixed interval.
 
 ## Persistence
 
-Packaged builds store data below Electron's per-user `MYRAA_DATA_DIR`. Development
-keeps mutable cognition data under `.myraa-data` so Vite never treats a memory
+Packaged builds store data below Electron's per-user `UNKNOWN_AI_DATA_DIR`. Development
+keeps mutable cognition data under `.unknown-ai-data` so Vite never treats a memory
 write as a source-code change. Cognitive files are:
 
-- `.myraa-data/cognition/memories.v1.json` (development)
-- `.myraa-data/cognition/goals.v1.json` (development)
-- `.myraa-data/cognition/skills.v1.json` (development)
-- `.myraa-data/cognition/last-session.json` (development)
+- `.unknown-ai-data/cognition/memories.v1.json` (development)
+- `.unknown-ai-data/cognition/goals.v1.json` (development)
+- `.unknown-ai-data/cognition/skills.v1.json` (development)
+- `.unknown-ai-data/cognition/last-session.json` (development)
 - `logs/cognition.log`
 - `logs/model_history.log`
 

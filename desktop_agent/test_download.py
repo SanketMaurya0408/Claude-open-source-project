@@ -93,7 +93,7 @@ class DownloadSecurityTests(unittest.TestCase):
 
     def test_download_rejects_unsafe_destination_folder(self) -> None:
         for bad_dest in (
-            r"C:\Windows\Temp\myraa_test",
+            r"C:\Windows\Temp\unknown_ai_test",
             r"\\evil-server\share",
             str(Path.home() / ".ssh"),
         ):

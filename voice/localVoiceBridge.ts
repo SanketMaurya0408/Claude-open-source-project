@@ -18,7 +18,7 @@ import {
 } from "../src/lib/voice/personalityConfig";
 import { publicTaskView, TERMINAL_STATES } from "../agent/taskSession";
 import type { ChatMessage, StreamChunk } from "../models/types";
-import type { MyraaRuntime } from "../runtime/myraaRuntime";
+import type { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import { buildIdentitySystemRule, DEFAULT_ASSISTANT_NAME, sanitizeAssistantName } from "../shared/assistantIdentity";
 import { detectScreenVisionIntent } from "../server_screenVision";
 import {
@@ -450,7 +450,7 @@ export function selectLiveVoiceBackend(options: {
       ? { mode: "local", reason: "no_gemini_key" }
       : {
           mode: "unavailable",
-          error: "NO_API_KEY: Add an API key (Gemini, Groq, NVIDIA) in Settings or start local Ollama to talk to Speed.",
+          error: "NO_API_KEY: Add an API key (Gemini, Groq, NVIDIA) in Settings or start local Ollama to talk to Unknown AI.",
         };
   }
   if (networkState === "offline") {
@@ -458,7 +458,7 @@ export function selectLiveVoiceBackend(options: {
       ? { mode: "local", reason: "offline_fallback" }
       : {
           mode: "unavailable",
-          error: "OFFLINE_NO_LOCAL: Internet is offline and local Ollama is not running. Reconnect internet or start Ollama to talk to Speed.",
+          error: "OFFLINE_NO_LOCAL: Internet is offline and local Ollama is not running. Reconnect internet or start Ollama to talk to Unknown AI.",
         };
   }
   return { mode: "gemini" };
@@ -475,7 +475,7 @@ export function isPureVoiceConversationQuestion(command: string): boolean {
 }
 
 export interface VoiceCommandDeps {
-  runtime: MyraaRuntime;
+  runtime: UnknownAiRuntime;
   recall: (query: string, limit: number) => Promise<string[]>;
   updateState?: (nextState: string) => void;
 }
@@ -623,7 +623,7 @@ export async function runLocalSttDiagnostic(
 
 export interface LocalVoiceSessionOptions {
   clientWs: WebSocket;
-  runtime: MyraaRuntime;
+  runtime: UnknownAiRuntime;
   recall: (query: string, limit: number) => Promise<string[]>;
   synthesizePcm24k?: (text: string, signal?: AbortSignal, options?: LocalSpeechOptions) => Promise<Buffer>;
   recognizePcm16k?: (pcmBuffer: Buffer, signal?: AbortSignal, options?: LocalSttOptions) => Promise<string>;
@@ -634,7 +634,7 @@ const VOICE_TOOL_COMMAND_RE =
   /\b(open|close|launch|start|run|click|press|type|write|send|message|msg|bhejo|kholo|band|chalao|set|remind|reminder|reminders|alarm|timer|schedule|delete|remove|move|copy|download|upload|scroll|fill|select|search|find|play|pause|stop|cancel|mute|unmute|volume|brightness|dnd|disturb|quiet|contact|alias|save|companion|icon|icons|come\s+here|idhar\s+aao|sit|stand|stretch|wave|hide|whatsapp|task|status|progress|proactiv\w*|lively|install|create|automate|ruk|bas|take\s+over|return\s+control)\b/i;
 
 /** Decide whether a voice turn may invoke desktop/task/companion tools instead of pure streamed conversation. */
-export function shouldUseVoiceTools(userText: string, runtime: MyraaRuntime): boolean {
+export function shouldUseVoiceTools(userText: string, runtime: UnknownAiRuntime): boolean {
   if (runtime.confirmations.list().length > 0) return true;
   if (runtime.tasks.active().some((session) => !TERMINAL_STATES.has(session.state))) return true;
   const trimmed = userText.trim();
@@ -679,7 +679,7 @@ export function attachLocalVoiceSession(options: LocalVoiceSessionOptions): void
     }
     if (speaking) {
       speaking = false;
-      runtime.onMyraaSpeech(false);
+      runtime.onUnknownAiSpeech(false);
       sendJson({ type: "interrupted" });
     }
   };
@@ -698,7 +698,7 @@ export function attachLocalVoiceSession(options: LocalVoiceSessionOptions): void
         spokenSoFar = spokenSoFar ? `${spokenSoFar} ${cleanSentence}` : cleanSentence;
         sendJson({ type: "transcription", role: "model", text: spokenSoFar });
         speaking = true;
-        runtime.onMyraaSpeech(true);
+        runtime.onUnknownAiSpeech(true);
         const voiceCfg = runtime.settings.get().voice;
         const pcm = await synthesizePcm24k(cleanSentence, signal, {
           voiceName: voiceCfg.localVoiceName,
@@ -724,7 +724,7 @@ export function attachLocalVoiceSession(options: LocalVoiceSessionOptions): void
         }
       } finally {
         speaking = false;
-        runtime.onMyraaSpeech(false);
+        runtime.onUnknownAiSpeech(false);
       }
     };
 
@@ -1020,7 +1020,7 @@ export function attachLocalVoiceSession(options: LocalVoiceSessionOptions): void
           userSpeakingActive = false;
           runtime.onUserSpeech("stop");
           flushSpeechBuffer();
-        } else if (msg.event === "user_interrupted_myraa") {
+        } else if (msg.event === "user_interrupted_unknown_ai") {
           interruptCurrentTurn();
         }
       } else if (typeof msg.audio === "string" && msg.audio) {

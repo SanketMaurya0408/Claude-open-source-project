@@ -8,7 +8,7 @@ import test from "node:test";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import { UtilityScheduler } from "../companion/utilities";
-import { MyraaRuntime } from "../runtime/myraaRuntime";
+import { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import { buildOnboardingConfig, probeLocalOllama } from "../runtime/onboarding";
 import { ModelRegistry } from "../models/registry";
 import { seedElectronMultiProviderPresetIfMissing } from "../models/communityPreset";
@@ -58,7 +58,7 @@ test("safeFetch rejects HTTP redirects pointing to loopback or private hosts", a
 });
 
 test("POST /api/chat validates input, recalls memory, and routes through ModelRouter", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-chat-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-chat-test-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [{ id: "local", enabled: true }],
@@ -72,13 +72,13 @@ test("POST /api/chat validates input, recalls memory, and routes through ModelRo
   }));
 
   const seenRequests: GenerateRequest[] = [];
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
     setSecret: () => {},
     remember: async () => {},
-    recall: async () => ["User builds Speed on Windows 11."],
+    recall: async () => ["User builds Unknown AI on Windows 11."],
   });
   await runtime.initialize();
 
@@ -151,7 +151,7 @@ test("POST /api/chat validates input, recalls memory, and routes through ModelRo
 
     assert.equal(seenRequests.length, 1);
     assert.equal(seenRequests[0].reasoning, "off");
-    assert.match(seenRequests[0].system || "", /User builds Speed on Windows 11/);
+    assert.match(seenRequests[0].system || "", /User builds Unknown AI on Windows 11/);
     assert.deepEqual(
       seenRequests[0].messages.map((m) => m.role),
       ["user", "model", "user"],
@@ -197,7 +197,7 @@ test("POST /api/chat validates input, recalls memory, and routes through ModelRo
 });
 
 test("buildOnboardingConfig unlocks without Gemini key when another cloud provider or local Ollama is ready", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-onboard-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-onboard-test-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [
@@ -274,7 +274,7 @@ test("LocalVoiceBridge handles text, mic PCM speech recognition, TTS chunking, a
   const streamed = chunkPcmForStreaming(samplePcm, 4800);
   assert.equal(streamed.length, 3);
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-local-voice-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-local-voice-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [{ id: "local", enabled: true }],
@@ -287,7 +287,7 @@ test("LocalVoiceBridge handles text, mic PCM speech recognition, TTS chunking, a
     mode: "speed",
   }));
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
@@ -377,7 +377,7 @@ test("LocalVoiceBridge invokes live agent tools and applies AppSettings voice ra
   assert.ok(schemas.some((s) => s.name === "setDoNotDisturb"));
   assert.equal((schemas[0].parameters as { type?: string }).type, "object");
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-local-tools-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-local-tools-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [{ id: "local", enabled: true }],
@@ -390,7 +390,7 @@ test("LocalVoiceBridge invokes live agent tools and applies AppSettings voice ra
     mode: "speed",
   }));
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
@@ -499,7 +499,7 @@ test("HuggingFace key save unlocks buildOnboardingConfig and /api/voice/local se
   const mockAddr = mockProviderServer.address();
   assert.ok(mockAddr && typeof mockAddr !== "string");
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-hf-voice-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-hf-voice-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [
@@ -532,7 +532,7 @@ test("HuggingFace key save unlocks buildOnboardingConfig and /api/voice/local se
   }));
 
   const secrets = new Map<string, string>();
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: (name) => secrets.get(name),
@@ -644,7 +644,7 @@ test(
   "recognizeLocalSpeechPcm16k executes configured Whisper CLI binary with WAV input and strips timestamps",
   { skip: process.platform !== "win32" || !fs.existsSync(cscExe) ? "Requires Windows .NET csc.exe" : false },
   async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-whisper-exe-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-whisper-exe-"));
     try {
       const csPath = path.join(dir, "mock_whisper.cs");
       const exePath = path.join(dir, "whisper-cli.exe");
@@ -707,7 +707,7 @@ test(
 );
 
 test("recognizeLocalSpeechPcm16k aborts before creating whisper temp dirs on an aborted signal", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-whisper-abort-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-whisper-abort-"));
   try {
     const cliName = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli";
     const cliPath = path.join(dir, cliName);
@@ -734,7 +734,7 @@ test("recognizeLocalSpeechPcm16k aborts before creating whisper temp dirs on an 
 });
 
 test("attachLocalVoiceSession preserves pre-roll audio received before user_started_speaking", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-preroll-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-preroll-"));
   const modelsDir = path.join(dir, "models");
   fs.mkdirSync(modelsDir, { recursive: true });
   fs.writeFileSync(path.join(modelsDir, "models.json"), JSON.stringify({
@@ -743,7 +743,7 @@ test("attachLocalVoiceSession preserves pre-roll audio received before user_star
     selection: { brain: "local-test", vision: "local-test", background: "local-test", mode: "balanced" },
   }));
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true }),
     getSecret: () => undefined,
@@ -770,7 +770,7 @@ test("attachLocalVoiceSession preserves pre-roll audio received before user_star
       synthesizePcm24k: async () => Buffer.alloc(480),
       recognizePcm16k: async (pcm) => {
         recognizedBuffers.push(pcm);
-        return "Hello Speed";
+        return "Hello Unknown AI";
       },
     });
   });
@@ -821,7 +821,7 @@ test("isPureVoiceConversationQuestion separates spoken Q&A from PC automation ac
 });
 
 test("handleVoiceCommandRequest routes Q&A through brain without starting a desktop task, while PC commands start tasks", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-vcmd-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-vcmd-test-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [{ id: "local", enabled: true }],
@@ -829,7 +829,7 @@ test("handleVoiceCommandRequest routes Q&A through brain without starting a desk
     selection: { brain: "local-test", vision: "local-test", background: "local-test", mode: "balanced" },
   }));
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true }),
     getSecret: () => undefined,
@@ -880,14 +880,14 @@ test("handleVoiceCommandRequest routes Q&A through brain without starting a desk
 });
 
 test("POST /api/voice/local/stt-test exercises loopback STT over Express HTTP", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-stttest-http-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-stttest-http-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
     providers: [{ id: "local", enabled: true }],
     models: [{ id: "local-test", modelName: "qwen3.5:4b", enabled: true }],
   }));
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true }),
     getSecret: () => undefined,
@@ -929,7 +929,7 @@ test("POST /api/voice/local/stt-test exercises loopback STT over Express HTTP", 
 });
 
 test("resolveWhisperConfig auto-discovers standard whisper binaries and prioritizes explicit overrides", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-whisper-discover-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-whisper-discover-"));
   try {
     const exeName = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli";
     const autoExe = path.join(dir, exeName);
@@ -960,7 +960,7 @@ test("resolveWhisperConfig auto-discovers standard whisper binaries and prioriti
 });
 
 test("seedElectronMultiProviderPresetIfMissing creates multi-provider defaults once without overwriting user overrides", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-preset-seed-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-preset-seed-"));
   try {
     const first = seedElectronMultiProviderPresetIfMissing(dir);
     assert.equal(first, true);
@@ -1021,7 +1021,7 @@ test("ChatDrawer history helpers sanitize corrupt storage, enforce entry cap, cl
     JSON.stringify([
       { role: "system", text: "ignored role" },
       { role: "user", text: "   " },
-      { role: "user", text: "Hello Speed", offline: false },
+      { role: "user", text: "Hello Unknown AI", offline: false },
       { role: "model", text: "Offline response ready", modelId: "local-vision", latencyMs: 42, offline: true, visionUsed: true },
     ]),
   );
@@ -1040,9 +1040,9 @@ test("ChatDrawer history helpers sanitize corrupt storage, enforce entry cap, cl
   assert.equal(loadStoredChatHistory(mockStorage)[0].text, "Turn 8");
 
   const md = formatChatTranscriptMarkdown(loaded);
-  assert.match(md, /# Speed Conversation Transcript/);
+  assert.match(md, /# Unknown AI Conversation Transcript/);
   assert.match(md, /## You/);
-  assert.match(md, /## Speed \(local-vision · 42ms · offline · saw screen\)/);
+  assert.match(md, /## Unknown AI \(local-vision · 42ms · offline · saw screen\)/);
   assert.match(md, /Offline response ready/);
 
   assert.deepEqual(persistChatHistory([], mockStorage), []);
@@ -1060,8 +1060,8 @@ test("server.ts guards YouTube search with timeouts and warms up available local
 });
 
 test("POST /api/models/custom normalizes minimal custom local model definitions", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-custom-model-"));
-  const runtime = new MyraaRuntime({
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-custom-model-"));
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
@@ -1118,9 +1118,9 @@ test("POST /api/models/custom normalizes minimal custom local model definitions"
 });
 
 test("DELETE /api/providers/:id/key removes stored provider secrets and updates /api/models", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-delete-key-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-delete-key-"));
   const secrets = new Map<string, string>([["provider:gemini", "AIzaTest123"]]);
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: (name) => secrets.get(name),
@@ -1165,8 +1165,8 @@ test("DELETE /api/providers/:id/key removes stored provider secrets and updates 
 });
 
 test("utility routes manage timers, broadcast utilities.changed over /events, and TaskHud/audio guards are present", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-utilities-hud-"));
-  const runtime = new MyraaRuntime({
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-utilities-hud-"));
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
@@ -1244,7 +1244,7 @@ test("utility routes manage timers, broadcast utilities.changed over /events, an
 });
 
 test("UtilityScheduler validates kind/repeat, rejects non-finite snooze, and neutralizes non-finite persisted dueAt", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-util-hardening-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-util-hardening-"));
   let firedCount = 0;
   const scheduler = new UtilityScheduler(dir, () => {
     firedCount += 1;

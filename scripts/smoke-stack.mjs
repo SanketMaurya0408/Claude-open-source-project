@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 async function run() {
   const cwd = process.cwd();
   const usePackaged = process.argv.includes("--packaged");
-  const packagedLauncher = path.join(cwd, "release", "win-unpacked", "Speed.exe");
+  const packagedLauncher = path.join(cwd, "release", "win-unpacked", "Unknown AI.exe");
   // Electron 43.8+ downloads its binary on first require("electron") rather than during npm postinstall.
   const targetExe = usePackaged ? packagedLauncher : require("electron");
   const launchArgs = usePackaged ? [] : ["."];
@@ -31,19 +31,19 @@ async function run() {
 
   // Test with a completely clean empty --user-data-dir when packaged to verify first-run seeding;
   // in dev smoke mode, copy local models.json if present for faster local testing.
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-smoke-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-smoke-"));
   if (!usePackaged) {
-    const sourceModels = path.join(cwd, ".myraa-data", "models", "models.json");
+    const sourceModels = path.join(cwd, ".unknown-ai-data", "models", "models.json");
     if (fs.existsSync(sourceModels)) {
       fs.mkdirSync(path.join(tempDir, "models"), { recursive: true });
       fs.copyFileSync(sourceModels, path.join(tempDir, "models", "models.json"));
     }
   }
 
-  const port = Number(process.env.MYRAA_SMOKE_PORT || 47198);
+  const port = Number(process.env.UNKNOWN_AI_SMOKE_PORT || 47198);
   const proc = spawn(targetExe, [...launchArgs, `--user-data-dir=${tempDir}`], {
     cwd,
-    env: { ...process.env, MYRAA_PORT: String(port), MYRAA_SMOKE_BRIDGE_PROBE: "1" },
+    env: { ...process.env, UNKNOWN_AI_PORT: String(port), UNKNOWN_AI_SMOKE_BRIDGE_PROBE: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -136,10 +136,10 @@ async function run() {
       }
       await new Promise((r) => setTimeout(r, 200));
     }
-    assert.ok(bridge?.bridgeReady, `Expected Electron contextBridge window.myraa ready, got: ${JSON.stringify(bridge)}`);
-    assert.equal(bridge.pickFileReady, true, "Expected window.myraa.pickFile exposed in renderer");
-    assert.equal(bridge.captureReady, true, "Expected window.myraa.getDesktopCaptureSources exposed in renderer");
-    assert.equal(bridge.voiceSyncReady, true, "Expected window.myraa.syncVoiceSettings exposed in renderer");
+    assert.ok(bridge?.bridgeReady, `Expected Electron contextBridge window.unknownAi ready, got: ${JSON.stringify(bridge)}`);
+    assert.equal(bridge.pickFileReady, true, "Expected window.unknownAi.pickFile exposed in renderer");
+    assert.equal(bridge.captureReady, true, "Expected window.unknownAi.getDesktopCaptureSources exposed in renderer");
+    assert.equal(bridge.voiceSyncReady, true, "Expected window.unknownAi.syncVoiceSettings exposed in renderer");
     assert.equal(bridge.voiceSyncVerified, true, `Expected Electron main process to receive voice:sync-settings, got: ${JSON.stringify(bridge)}`);
     assert.equal(bridge.uiMounted, true, "Expected React root mounted cleanly inside BrowserWindow");
 

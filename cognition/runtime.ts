@@ -77,7 +77,7 @@ export class CognitiveRuntime {
         text: [
           thread.topic,
           thread.lastUserStatement || "",
-          thread.lastMyraaStatement || "",
+          thread.lastUnknownAiStatement || "",
         ].filter(Boolean).join(" "),
         projectId: this.situation.getSnapshot().currentProject,
         limit: 6,
@@ -103,11 +103,11 @@ export class CognitiveRuntime {
           unresolvedPoints: activeGoal.blockers.length ? activeGoal.blockers : [],
           openQuestions: [],
           lastUserStatement: null,
-          lastMyraaStatement: null,
+          lastUnknownAiStatement: null,
           interruptedThoughts: [],
           possibleFollowups: [topic],
           lastUserAt: null,
-          lastMyraaAt: null,
+          lastUnknownAiAt: null,
           activeUntil: timestamp + 180_000,
           autonomousTurnsSinceUser: 0,
         };

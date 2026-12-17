@@ -1,7 +1,7 @@
 /**
  * Onboarding & brain readiness helpers.
  *
- * Determines whether Speed has at least one usable model brain configured
+ * Determines whether Unknown AI has at least one usable model brain configured
  * (Google Gemini, any enabled cloud provider such as Groq / NVIDIA NIM /
  * Hugging Face / OpenAI / Anthropic, or a reachable local Ollama instance)
  * without ever exposing secret values to the renderer.

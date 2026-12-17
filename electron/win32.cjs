@@ -2,7 +2,7 @@
  * Win32 helpers for the Electron main process (koffi FFI).
  *
  *  - Raw Input sink: tells REAL hardware input apart from synthetic input.
- *    Input injected with SendInput (MYRAA's own automation) arrives with a
+ *    Input injected with SendInput (Unknown AI's own automation) arrives with a
  *    NULL device handle; physical mice/keyboards carry a real one. The backend
  *    uses this to pause automation instead of fighting the user for the mouse.
  *  - Top-level window rectangles, for anchoring the companion to windows.
@@ -17,27 +17,27 @@ try {
     const koffi = require('koffi');
     const user32 = koffi.load('user32.dll');
     const dwmapi = koffi.load('dwmapi.dll');
-    const RECT = koffi.struct('MYRAA_E_RECT', { left: 'int32', top: 'int32', right: 'int32', bottom: 'int32' });
-    const RAWINPUTDEVICE = koffi.struct('MYRAA_RAWINPUTDEVICE', {
+    const RECT = koffi.struct('UNKNOWN_AI_E_RECT', { left: 'int32', top: 'int32', right: 'int32', bottom: 'int32' });
+    const RAWINPUTDEVICE = koffi.struct('UNKNOWN_AI_RAWINPUTDEVICE', {
       usUsagePage: 'uint16',
       usUsage: 'uint16',
       dwFlags: 'uint32',
       hwndTarget: 'intptr_t',
     });
-    const enumProto = koffi.proto('bool __stdcall MYRAA_E_EnumProc(intptr_t hwnd, intptr_t lParam)');
+    const enumProto = koffi.proto('bool __stdcall UNKNOWN_AI_E_EnumProc(intptr_t hwnd, intptr_t lParam)');
     api = {
       koffi,
       RECT,
       enumProto,
-      RegisterRawInputDevices: user32.func('bool __stdcall RegisterRawInputDevices(MYRAA_RAWINPUTDEVICE *devices, uint32 count, uint32 size)'),
+      RegisterRawInputDevices: user32.func('bool __stdcall RegisterRawInputDevices(UNKNOWN_AI_RAWINPUTDEVICE *devices, uint32 count, uint32 size)'),
       GetRawInputData: user32.func('uint32 __stdcall GetRawInputData(intptr_t hRaw, uint32 cmd, _Out_ uint8_t *data, _Inout_ uint32 *size, uint32 headerSize)'),
-      EnumWindows: user32.func('bool __stdcall EnumWindows(MYRAA_E_EnumProc *cb, intptr_t lParam)'),
+      EnumWindows: user32.func('bool __stdcall EnumWindows(UNKNOWN_AI_E_EnumProc *cb, intptr_t lParam)'),
       IsWindowVisible: user32.func('bool __stdcall IsWindowVisible(intptr_t hwnd)'),
       IsIconic: user32.func('bool __stdcall IsIconic(intptr_t hwnd)'),
       GetWindowTextW: user32.func('int __stdcall GetWindowTextW(intptr_t hwnd, _Out_ uint8_t *buf, int max)'),
       GetWindowThreadProcessId: user32.func('uint32 __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32 *pid)'),
-      GetWindowRect: user32.func('bool __stdcall GetWindowRect(intptr_t hwnd, _Out_ MYRAA_E_RECT *rect)'),
-      DwmGetWindowAttribute: dwmapi.func('int32 __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32 attr, _Out_ MYRAA_E_RECT *value, uint32 size)'),
+      GetWindowRect: user32.func('bool __stdcall GetWindowRect(intptr_t hwnd, _Out_ UNKNOWN_AI_E_RECT *rect)'),
+      DwmGetWindowAttribute: dwmapi.func('int32 __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32 attr, _Out_ UNKNOWN_AI_E_RECT *value, uint32 size)'),
       GetWindowLongPtrW: user32.func('intptr_t __stdcall GetWindowLongPtrW(intptr_t hwnd, int index)'),
       GetClassNameW: user32.func('int __stdcall GetClassNameW(intptr_t hwnd, _Out_ uint8_t *buf, int max)'),
       DwmGetCloaked: dwmapi.func('int32 __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32 attr, _Out_ uint32 *value, uint32 size)'),
@@ -65,7 +65,7 @@ function startRawInput(win, onInput) {
     { usUsagePage: 0x01, usUsage: 0x02, dwFlags: RIDEV_INPUTSINK, hwndTarget: hwnd }, // mouse
     { usUsagePage: 0x01, usUsage: 0x06, dwFlags: RIDEV_INPUTSINK, hwndTarget: hwnd }, // keyboard
   ];
-  if (!api.RegisterRawInputDevices(devices, devices.length, api.koffi.sizeof('MYRAA_RAWINPUTDEVICE'))) {
+  if (!api.RegisterRawInputDevices(devices, devices.length, api.koffi.sizeof('UNKNOWN_AI_RAWINPUTDEVICE'))) {
     console.warn('[win32] RegisterRawInputDevices failed');
     return () => undefined;
   }
@@ -97,7 +97,7 @@ function startRawInput(win, onInput) {
     try {
       win.unhookWindowMessage(WM_INPUT);
       const RIDEV_REMOVE = 0x00000001;
-      api.RegisterRawInputDevices(devices.map((d) => ({ ...d, dwFlags: RIDEV_REMOVE, hwndTarget: 0 })), devices.length, api.koffi.sizeof('MYRAA_RAWINPUTDEVICE'));
+      api.RegisterRawInputDevices(devices.map((d) => ({ ...d, dwFlags: RIDEV_REMOVE, hwndTarget: 0 })), devices.length, api.koffi.sizeof('UNKNOWN_AI_RAWINPUTDEVICE'));
     } catch {
       /* ignore */
     }

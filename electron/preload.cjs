@@ -1,5 +1,5 @@
 /* ===========================================================================
- * MYRAA — Electron preload
+ * Unknown AI — Electron preload
  * ---------------------------------------------------------------------------
  * Runs in an isolated context and exposes a minimal, explicit API surface to
  * the renderer via contextBridge. Only serializable metadata may cross this
@@ -22,12 +22,12 @@ async function getDesktopCaptureSources() {
     const sources = await ipcRenderer.invoke('screen:get-sources');
     return Array.isArray(sources) ? sources : [];
   } catch (err) {
-    console.error('[MYRAA preload] getDesktopCaptureSources failed:', err);
+    console.error('[UNKNOWN AI preload] getDesktopCaptureSources failed:', err);
     return [];
   }
 }
 
-contextBridge.exposeInMainWorld('myraa', {
+contextBridge.exposeInMainWorld('unknownAi', {
   isDesktop: true,
   platform: process.platform,
   version: process.versions.electron,

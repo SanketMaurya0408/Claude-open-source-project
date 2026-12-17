@@ -17,7 +17,7 @@ import {
 } from "../types";
 import { getJson, postJson, sseEvents } from "./http";
 
-const STRUCTURED_TOOL = "myraa_structured_output";
+const STRUCTURED_TOOL = "unknown_ai_structured_output";
 
 export class AnthropicCompatibleProvider implements ModelProvider {
   constructor(readonly config: ProviderConfig, private readonly getApiKey: () => string | undefined) {}

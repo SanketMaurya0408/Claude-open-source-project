@@ -79,7 +79,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
       desktop.setMockContext({
         activeWindow: {
           hwnd: 2001,
-          title: "● server.ts - MYRAA-source-1.5.2 - Visual Studio Code",
+          title: "● server.ts - Unknown-AI-source-1.5.2 - Visual Studio Code",
           appName: "Visual Studio Code",
           processName: "Code.exe",
           pid: 4520,
@@ -87,7 +87,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
           state: "maximized",
         },
         activeProject: {
-          projectName: "MYRAA-source-1.5.2",
+          projectName: "Unknown-AI-source-1.5.2",
           projectPath: process.cwd(),
           activeFile: "server.ts",
           source: "vscode",
@@ -105,7 +105,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
 
       const proj = await desktop.getActiveProject(win);
       assert.ok(proj);
-      assert.strictEqual(proj.projectName, "MYRAA-source-1.5.2");
+      assert.strictEqual(proj.projectName, "Unknown-AI-source-1.5.2");
       assert.strictEqual(proj.activeFile, "server.ts");
     });
 
@@ -113,7 +113,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
       desktop.setMockContext({
         activeWindow: {
           hwnd: 2002,
-          title: "GitHub - Myraa Core Agent - Google Chrome",
+          title: "GitHub - Unknown AI Core Agent - Google Chrome",
           appName: "Google Chrome",
           processName: "chrome.exe",
           pid: 8812,
@@ -377,7 +377,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
       desktop.setMockContext({
         activeWindow: {
           hwnd: 7001,
-          title: "server.ts - MYRAA-source-1.5.2 - Visual Studio Code",
+          title: "server.ts - Unknown-AI-source-1.5.2 - Visual Studio Code",
           appName: "Visual Studio Code",
           processName: "Code.exe",
           pid: 3000,
@@ -385,7 +385,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
           state: "maximized",
         },
         activeProject: {
-          projectName: "MYRAA-source-1.5.2",
+          projectName: "Unknown-AI-source-1.5.2",
           projectPath: process.cwd(),
           activeFile: "server.ts",
           source: "vscode",
@@ -394,7 +394,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
 
       const res = await processor.executeCommand("Friday, what am I working on?");
       assert.strictEqual(res.success, true);
-      assert.ok(res.responseSpeech?.includes("MYRAA-source-1.5.2"));
+      assert.ok(res.responseSpeech?.includes("Unknown-AI-source-1.5.2"));
       assert.ok(res.responseSpeech?.includes("Visual Studio Code"));
     });
 
@@ -407,7 +407,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
     it("14. responds accurately to 'what's the name of my current project?'", async () => {
       const res = await processor.executeCommand("what's the name of my current project?");
       assert.strictEqual(res.success, true);
-      assert.ok(res.responseSpeech?.includes("MYRAA-source-1.5.2"));
+      assert.ok(res.responseSpeech?.includes("Unknown-AI-source-1.5.2"));
     });
 
     it("15. handles 'Click the Save button' with element verification", async () => {
@@ -439,7 +439,7 @@ describe("MILESTONE V1.9: Desktop Intelligence & Situational Awareness", () => {
     it("18. suggests resuming incomplete project when opening an IDE", () => {
       const ctx: any = {
         activeWindow: { appName: "Visual Studio Code" },
-        activeProject: { projectName: "MYRAA-source-1.5.2" },
+        activeProject: { projectName: "Unknown-AI-source-1.5.2" },
       };
       const goals: any[] = [
         { id: "g1", goalDescription: "Finish V1.9 Milestone", status: "in_progress", totalSteps: 5, completedSteps: 3 },

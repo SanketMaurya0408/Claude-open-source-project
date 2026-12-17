@@ -137,7 +137,7 @@ def _focus(hwnd) -> None:
     """Bring a window to the foreground and verify it.
 
     Windows only lets the foreground process hand focus to another window.
-    MYRAA's helper is a background process, so a lone SetForegroundWindow is
+    Unknown AI's helper is a background process, so a lone SetForegroundWindow is
     often ignored (the taskbar just flashes). A synthetic ALT tap marks this
     process as having received input, which is the documented condition for
     SetForegroundWindow to be honoured; we then verify the result.

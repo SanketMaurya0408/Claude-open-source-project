@@ -75,10 +75,10 @@ function load(): Bindings | null {
     const dwmapi = koffi.load("dwmapi.dll");
     let shell32: any = null;
     try { shell32 = koffi.load("shell32.dll"); } catch { shell32 = null; }
-    const RECT = koffi.struct("MYRAA_RECT", { left: "int32", top: "int32", right: "int32", bottom: "int32" });
-    const MONITORINFO = koffi.struct("MYRAA_MONITORINFO", { cbSize: "uint32", rcMonitor: RECT, rcWork: RECT, dwFlags: "uint32" });
-    const LASTINPUTINFO = koffi.struct("MYRAA_LASTINPUTINFO", { cbSize: "uint32", dwTime: "uint32" });
-    const enumProto = koffi.proto("bool __stdcall MYRAA_EnumWindowsProc(intptr_t hwnd, intptr_t lParam)");
+    const RECT = koffi.struct("UNKNOWN_AI_RECT", { left: "int32", top: "int32", right: "int32", bottom: "int32" });
+    const MONITORINFO = koffi.struct("UNKNOWN_AI_MONITORINFO", { cbSize: "uint32", rcMonitor: RECT, rcWork: RECT, dwFlags: "uint32" });
+    const LASTINPUTINFO = koffi.struct("UNKNOWN_AI_LASTINPUTINFO", { cbSize: "uint32", dwTime: "uint32" });
+    const enumProto = koffi.proto("bool __stdcall UNKNOWN_AI_EnumWindowsProc(intptr_t hwnd, intptr_t lParam)");
     bindings = {
       koffi,
       enumProto,
@@ -86,21 +86,21 @@ function load(): Bindings | null {
       GetWindowTextW: user32.func("int __stdcall GetWindowTextW(intptr_t hwnd, _Out_ uint8_t *buf, int max)"),
       GetClassNameW: user32.func("int __stdcall GetClassNameW(intptr_t hwnd, _Out_ uint8_t *buf, int max)"),
       GetWindowThreadProcessId: user32.func("uint32 __stdcall GetWindowThreadProcessId(intptr_t hwnd, _Out_ uint32 *pid)"),
-      GetWindowRect: user32.func("bool __stdcall GetWindowRect(intptr_t hwnd, _Out_ MYRAA_RECT *rect)"),
+      GetWindowRect: user32.func("bool __stdcall GetWindowRect(intptr_t hwnd, _Out_ UNKNOWN_AI_RECT *rect)"),
       GetWindowLongW: user32.func("int32 __stdcall GetWindowLongW(intptr_t hwnd, int index)"),
       IsWindowVisible: user32.func("bool __stdcall IsWindowVisible(intptr_t hwnd)"),
       IsIconic: user32.func("bool __stdcall IsIconic(intptr_t hwnd)"),
       IsZoomed: user32.func("bool __stdcall IsZoomed(intptr_t hwnd)"),
       IsWindow: user32.func("bool __stdcall IsWindow(intptr_t hwnd)"),
       MonitorFromWindow: user32.func("intptr_t __stdcall MonitorFromWindow(intptr_t hwnd, uint32 flags)"),
-      GetMonitorInfoW: user32.func("bool __stdcall GetMonitorInfoW(intptr_t monitor, _Inout_ MYRAA_MONITORINFO *info)"),
-      GetLastInputInfo: user32.func("bool __stdcall GetLastInputInfo(_Inout_ MYRAA_LASTINPUTINFO *info)"),
+      GetMonitorInfoW: user32.func("bool __stdcall GetMonitorInfoW(intptr_t monitor, _Inout_ UNKNOWN_AI_MONITORINFO *info)"),
+      GetLastInputInfo: user32.func("bool __stdcall GetLastInputInfo(_Inout_ UNKNOWN_AI_LASTINPUTINFO *info)"),
       GetTickCount: kernel32.func("uint32 __stdcall GetTickCount()"),
-      EnumWindows: user32.func("bool __stdcall EnumWindows(MYRAA_EnumWindowsProc *cb, intptr_t lParam)"),
+      EnumWindows: user32.func("bool __stdcall EnumWindows(UNKNOWN_AI_EnumWindowsProc *cb, intptr_t lParam)"),
       OpenProcess: kernel32.func("void* __stdcall OpenProcess(uint32 access, bool inherit, uint32 pid)"),
       QueryFullProcessImageNameW: kernel32.func("bool __stdcall QueryFullProcessImageNameW(void *proc, uint32 flags, _Out_ uint8_t *buf, _Inout_ uint32 *size)"),
       CloseHandle: kernel32.func("bool __stdcall CloseHandle(void *h)"),
-      DwmGetWindowAttribute: dwmapi.func("int32 __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32 attr, _Out_ MYRAA_RECT *value, uint32 size)"),
+      DwmGetWindowAttribute: dwmapi.func("int32 __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32 attr, _Out_ UNKNOWN_AI_RECT *value, uint32 size)"),
       SHQueryUserNotificationState: shell32 ? shell32.func("int32 __stdcall SHQueryUserNotificationState(_Out_ uint32 *state)") : null,
     };
     void MONITORINFO;

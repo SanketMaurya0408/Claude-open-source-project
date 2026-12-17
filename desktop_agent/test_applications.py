@@ -52,7 +52,7 @@ class ApplicationDiscoveryTests(unittest.TestCase):
             tools_applications.close_application({"name": "notepad\rcalc"})
 
         with patch.object(tools_applications, "_matching_windows", return_value=[]):
-            for protected in ("...", "explorer", "svchost", "speed"):
+            for protected in ("...", "explorer", "svchost", "unknown ai"):
                 with self.subTest(target=protected):
                     with self.assertRaises(ToolError):
                         tools_applications.close_application({"name": protected, "force": True})

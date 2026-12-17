@@ -1,8 +1,8 @@
 """
-MYRAA Desktop Control Agent — FastAPI entrypoint.
+Unknown AI Desktop Control Agent — FastAPI entrypoint.
 
 Single dispatch endpoint POST /execute { tool, args } -> { result } | { error }.
-MYRAA's Node bridge (server.ts) calls this over HTTP on 127.0.0.1:8765.
+Unknown AI's Node bridge (server.ts) calls this over HTTP on 127.0.0.1:8765.
 
 Run:
     uvicorn desktop_agent.main:app --host 127.0.0.1 --port 8765
@@ -34,7 +34,7 @@ logging.basicConfig(
     format="[%(asctime)s] [%(levelname)s] %(message)s",
     datefmt="%H:%M:%S",
 )
-log = logging.getLogger("myraa.desktop")
+log = logging.getLogger("unknown_ai.desktop")
 
 
 # Load all tool modules so their handlers register before the app starts.
@@ -44,7 +44,7 @@ log.info("Loaded %d desktop tools: %s", len(TOOLS), ", ".join(sorted(TOOLS)))
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    log.info("Speed Desktop Control Agent v%s starting up.", __version__)
+    log.info("Unknown AI Desktop Control Agent v%s starting up.", __version__)
     try:
         from .tools_applications import warm_app_index
 
@@ -52,13 +52,13 @@ async def lifespan(app: FastAPI):
     except Exception as error:  # never block start-up on the index
         log.warning("App index warm-up failed: %s", error)
     yield
-    log.info("Speed Desktop Control Agent stopped.")
+    log.info("Unknown AI Desktop Control Agent stopped.")
 
 
 app = FastAPI(
-    title="Speed Desktop Control Agent",
+    title="Unknown AI Desktop Control Agent",
     version=__version__,
-    description="Speed desktop automation backend.",
+    description="Unknown AI desktop automation backend.",
     lifespan=lifespan,
 )
 
@@ -68,7 +68,7 @@ app.add_middleware(
     allow_origins=[],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "x-myraa-token"],
+    allow_headers=["Content-Type", "x-unknown-ai-token"],
 )
 
 
@@ -94,7 +94,7 @@ def _redact_error_text(value: Any, max_len: int = 600) -> str:
 
 
 def _verify_internal_request(request: Request) -> None:
-    """Enforce loopback client address and constant-time MYRAA_INTERNAL_TOKEN when set."""
+    """Enforce loopback client address and constant-time UNKNOWN_AI_INTERNAL_TOKEN when set."""
     client_host = request.client.host if request.client else ""
     if client_host not in ("127.0.0.1", "::1", "::ffff:127.0.0.1", "localhost", "testclient"):
         raise HTTPException(
@@ -102,9 +102,9 @@ def _verify_internal_request(request: Request) -> None:
             detail="Forbidden: Desktop agent only accepts loopback (127.0.0.1) callers.",
         )
 
-    expected_token = os.environ.get("MYRAA_INTERNAL_TOKEN")
+    expected_token = os.environ.get("UNKNOWN_AI_INTERNAL_TOKEN")
     if expected_token:
-        provided = request.headers.get("x-myraa-token") or ""
+        provided = request.headers.get("x-unknown-ai-token") or ""
         if not hmac.compare_digest(
             provided.encode("utf-8", errors="replace"),
             expected_token.encode("utf-8", errors="replace"),
@@ -128,7 +128,7 @@ class ExecuteResponse(BaseModel):
 def health() -> Dict[str, Any]:
     return {
         "status": "ok",
-        "name": "Speed Desktop Control Agent",
+        "name": "Unknown AI Desktop Control Agent",
         "version": __version__,
         "tool_count": len(TOOLS),
     }
@@ -209,8 +209,8 @@ def main() -> None:
     """Allow `python -m desktop_agent.main` to launch uvicorn."""
     import uvicorn
 
-    host = os.environ.get("MYRAA_AGENT_HOST", "127.0.0.1")
-    port = int(os.environ.get("MYRAA_AGENT_PORT", "8765"))
+    host = os.environ.get("UNKNOWN_AI_AGENT_HOST", "127.0.0.1")
+    port = int(os.environ.get("UNKNOWN_AI_AGENT_PORT", "8765"))
     log.info("Launching uvicorn on %s:%d", host, port)
     uvicorn.run(
         "desktop_agent.main:app",

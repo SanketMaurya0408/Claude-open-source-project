@@ -205,9 +205,9 @@ test("PoseEditor resetLimb, resetBody, setBlendAmount, and immediate setOwnershi
   assert.ok(Math.abs(pose.aiWeight - 0.42) < 1e-6);
 });
 
-test("Character Studio PosePanel and main MyraaCoreVisualizer wire Reset & Mirror and stage pose sync", () => {
+test("Character Studio PosePanel and main UnknownAiCoreVisualizer wire Reset & Mirror and stage pose sync", () => {
   const posePanelSrc = fs.readFileSync(path.join(process.cwd(), "src/components/character/PosePanel.tsx"), "utf8");
-  const visualizerSrc = fs.readFileSync(path.join(process.cwd(), "src/components/MyraaCoreVisualizer.tsx"), "utf8");
+  const visualizerSrc = fs.readFileSync(path.join(process.cwd(), "src/components/UnknownAiCoreVisualizer.tsx"), "utf8");
   const studioSrc = fs.readFileSync(path.join(process.cwd(), "src/components/character/CharacterStudio.tsx"), "utf8");
 
   // Reset body must not keep a permanent tone="danger" border that makes it look permanently selected.

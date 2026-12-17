@@ -1,8 +1,8 @@
 /**
- * Slide-over conversation transcript drawer for Speed.
+ * Slide-over conversation transcript drawer for Unknown AI.
  *
- * Displays persisted typed conversation turns (`speed.chatHistory.v1`),
- * live streamed tokens while Speed is answering, per-turn model/offline/vision
+ * Displays persisted typed conversation turns (`unknown-ai.chatHistory.v1`),
+ * live streamed tokens while Unknown AI is answering, per-turn model/offline/vision
  * metadata, and one-click Copy, Export (.md), and Clear actions.
  */
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +55,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function ChatDrawer({
-  assistantName = "Speed",
+  assistantName = "Unknown AI",
   isOpen,
   onClose,
   messages,
@@ -99,7 +99,7 @@ export function ChatDrawer({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    const fileSlug = assistantName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "speed";
+    const fileSlug = assistantName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown-ai";
     link.download = `${fileSlug}-chat-${new Date().toISOString().slice(0, 10)}.md`;
     document.body.appendChild(link);
     link.click();

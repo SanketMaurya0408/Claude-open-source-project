@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
-import { MyraaRuntime } from "../runtime/myraaRuntime";
+import { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import {
   attachLocalVoiceSession,
   disposePersistentSpeechWorker,
@@ -104,7 +104,7 @@ async function startMockOpenAiServer(options: {
 }
 
 async function createTestRuntime(baseUrl: string, onCapture?: () => void) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-v21-test-"));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-v21-test-"));
   const modelsDir = path.join(dataDir, "models");
   fs.mkdirSync(modelsDir, { recursive: true });
   fs.writeFileSync(
@@ -159,7 +159,7 @@ async function createTestRuntime(baseUrl: string, onCapture?: () => void) {
   );
 
   let captureCount = 0;
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir,
     callAgent: async (tool) => {
       if (tool === "captureForVision") {
@@ -228,7 +228,7 @@ test("shouldUseVoiceTools separates pure streamed chat/vision from desktop tool 
   const mockAi = await startMockOpenAiServer();
   const env = await createTestRuntime(mockAi.baseUrl);
   try {
-    assert.equal(shouldUseVoiceTools("Hi Speed!", env.runtime), false);
+    assert.equal(shouldUseVoiceTools("Hi Unknown AI!", env.runtime), false);
     assert.equal(shouldUseVoiceTools("Explain what is on my screen right now?", env.runtime), false);
     assert.equal(shouldUseVoiceTools("What is the speed of light?", env.runtime), false);
 
@@ -372,7 +372,7 @@ test("attachLocalVoiceSession streams sentences as deltas arrive, auto-captures 
     while (!events.some((e) => e.type === "transcription" && e.role === "model") && Date.now() < synthDeadline) {
       await new Promise((r) => setTimeout(r, 15));
     }
-    ws.send(JSON.stringify({ type: "conversationEvent", event: "user_interrupted_myraa" }));
+    ws.send(JSON.stringify({ type: "conversationEvent", event: "user_interrupted_unknown_ai" }));
     await new Promise((r) => setTimeout(r, 180));
     assert.ok(events.some((e) => e.type === "interrupted"));
     assert.equal(events.some((e) => e.type === "turnComplete"), false);

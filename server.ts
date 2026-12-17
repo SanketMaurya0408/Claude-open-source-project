@@ -9,7 +9,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { loadMemories, getAdvancedMemoryStore, setConsolidationGenerator } from "./server_memory";
 import { DATA_DIR, dataFile, getGeminiApiKey, setGeminiApiKey, clearGeminiApiKey, secretStore } from "./server_paths";
 import { CognitiveRuntime, DesktopPerception, GoalPlanner, ModelRouter, TaskCritic, ToolExecutor, ToolRegistry, type DesktopSnapshot } from "./cognition";
-import { MyraaRuntime } from "./runtime/myraaRuntime";
+import { UnknownAiRuntime } from "./runtime/unknownAiRuntime";
 import { seedElectronMultiProviderPresetIfMissing } from "./models/communityPreset";
 import { isAuthorizedLocalHttpOrigin, parseSafeWebLaunchUrl, readResponseTextWithLimit, safeFetch, validateNativeFallbackPath } from "./shared/netSafety";
 import * as nativeWin32 from "./native/win32";
@@ -24,14 +24,14 @@ import { attachGeminiLiveHandler } from "./server_live";
 import { registerServerRoutes } from "./server_routes";
 
 /** Set once the runtime is up; lets the Electron IPC handler reach it. */
-let runtimeRef: MyraaRuntime | null = null;
+let runtimeRef: UnknownAiRuntime | null = null;
 dotenv.config();
 
 // Keep mutable cognition state outside the TypeScript source directory while
 // developing. Writing cognition/*.json under the Vite root makes Vite issue a
-// full-page reload each time MYRAA recalls or persists a memory.
-const COGNITION_DATA_DIR = process.env.MYRAA_COGNITION_DATA_DIR
-  || (process.env.MYRAA_DATA_DIR ? DATA_DIR : path.join(DATA_DIR, ".myraa-data"));
+// full-page reload each time Unknown AI recalls or persists a memory.
+const COGNITION_DATA_DIR = process.env.UNKNOWN_AI_COGNITION_DATA_DIR
+  || (process.env.UNKNOWN_AI_DATA_DIR ? DATA_DIR : path.join(DATA_DIR, ".unknown-ai-data"));
 
 async function migrateDevelopmentCognitionData(): Promise<void> {
   if (path.resolve(COGNITION_DATA_DIR) === path.resolve(DATA_DIR)) return;
@@ -53,7 +53,7 @@ async function migrateDevelopmentCognitionData(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// MYRAA V2 — Logging (Feature 7).
+// Unknown AI V2 — Logging (Feature 7).
 // Appends timestamped lines to logs/{commands,startup,errors}.log.
 // Never throws; logging failures are swallowed so they can't break the app.
 // ---------------------------------------------------------------------------
@@ -97,20 +97,20 @@ process.on("uncaughtException", (error) => {
 });
 
 // ---------------------------------------------------------------------------
-// MYRAA Desktop Control Agent — HTTP bridge to the Python FastAPI backend.
+// Unknown AI Desktop Control Agent — HTTP bridge to the Python FastAPI backend.
 // ---------------------------------------------------------------------------
 const DESKTOP_AGENT_URL = process.env.DESKTOP_AGENT_URL || "http://127.0.0.1:8765";
 const DESKTOP_OBSERVER_FALLBACK_URL = process.env.DESKTOP_OBSERVER_URL || "http://127.0.0.1:8766";
 const DESKTOP_AGENT_TIMEOUT = 25_000; // ms
-const DESKTOP_AGENT_TOKEN = (process.env.MYRAA_INTERNAL_TOKEN || "").trim() || randomBytes(32).toString("hex");
-const LOCAL_API_TOKEN = (process.env.MYRAA_LOCAL_API_TOKEN || "").trim();
+const DESKTOP_AGENT_TOKEN = (process.env.UNKNOWN_AI_INTERNAL_TOKEN || "").trim() || randomBytes(32).toString("hex");
+const LOCAL_API_TOKEN = (process.env.UNKNOWN_AI_LOCAL_API_TOKEN || "").trim();
 let desktopObserverUrl: string | null = null;
 let desktopObserverResolutionComplete = false;
 
 function desktopAgentHeaders(json = false): Record<string, string> {
   return {
     ...(json ? { "Content-Type": "application/json" } : {}),
-    "x-myraa-token": DESKTOP_AGENT_TOKEN,
+    "x-unknown-ai-token": DESKTOP_AGENT_TOKEN,
   };
 }
 
@@ -281,7 +281,7 @@ function findPythonRuntime(): string | null {
   if (cachedPythonRuntime !== undefined) return cachedPythonRuntime;
   const home = process.env.USERPROFILE || "";
   const candidates = [
-    process.env.MYRAA_PYTHON,
+    process.env.UNKNOWN_AI_PYTHON,
     path.join(process.cwd(), "desktop_agent", ".venv", "Scripts", "python.exe"),
     path.join(process.cwd(), "desktop_agent", ".venv", "bin", "python"),
     path.join(process.cwd(), ".venv", "Scripts", "python.exe"),
@@ -314,23 +314,23 @@ function findPythonRuntime(): string | null {
  * Auto-spawn the Python desktop agent as a detached child process if it is not
  * already listening. Looks for the project's bundled Python interpreter first,
  * falling back to `python` / `python3` on PATH. Runs detached so it survives
- * even if MYRAA's node process is killed.
+ * even if Unknown AI's node process is killed.
  */
 function spawnDesktopAgent(): void {
   const agentEnv = {
     ...process.env,
-    MYRAA_AGENT_HOST: "127.0.0.1",
-    MYRAA_AGENT_PORT: "8765",
-    MYRAA_INTERNAL_TOKEN: DESKTOP_AGENT_TOKEN,
+    UNKNOWN_AI_AGENT_HOST: "127.0.0.1",
+    UNKNOWN_AI_AGENT_PORT: "8765",
+    UNKNOWN_AI_INTERNAL_TOKEN: DESKTOP_AGENT_TOKEN,
   };
 
   // Preferred path (packaged app): a PyInstaller-frozen agent exe that embeds
-  // its own Python runtime. Set by the Electron main process via MYRAA_AGENT_EXE.
-  const frozenCandidates = [process.env.MYRAA_AGENT_EXE];
+  // its own Python runtime. Set by the Electron main process via UNKNOWN_AI_AGENT_EXE.
+  const frozenCandidates = [process.env.UNKNOWN_AI_AGENT_EXE];
   // A direct `npm run dev` should exercise the source agent, not a potentially
-  // stale frozen helper. Electron/packaged runs explicitly pass MYRAA_AGENT_EXE.
+  // stale frozen helper. Electron/packaged runs explicitly pass UNKNOWN_AI_AGENT_EXE.
   if (process.env.NODE_ENV === "production") {
-    frozenCandidates.push(path.join(process.cwd(), "agent_dist", "myraa-agent", "myraa-agent.exe"));
+    frozenCandidates.push(path.join(process.cwd(), "agent_dist", "unknown-ai-agent", "unknown-ai-agent.exe"));
   }
   const frozenExe = frozenCandidates.find(
     (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)),
@@ -359,7 +359,7 @@ function spawnDesktopAgent(): void {
   const py = findPythonRuntime();
   if (!py) {
     console.warn("[Desktop Agent] No frozen agent and no Python interpreter found; desktop control unavailable.");
-    logError("AGENT_SPAWN_NO_RUNTIME: neither MYRAA_AGENT_EXE nor Python available");
+    logError("AGENT_SPAWN_NO_RUNTIME: neither UNKNOWN_AI_AGENT_EXE nor Python available");
     return;
   }
   try {
@@ -513,7 +513,7 @@ async function ensureDesktopObserver(): Promise<string | null> {
         detached: true,
         stdio: "ignore",
         windowsHide: true,
-        env: { ...process.env, MYRAA_INTERNAL_TOKEN: DESKTOP_AGENT_TOKEN },
+        env: { ...process.env, UNKNOWN_AI_INTERNAL_TOKEN: DESKTOP_AGENT_TOKEN },
       },
     );
     child.unref();
@@ -571,7 +571,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class MyraaPresenceNative {
+public static class UnknownAiPresenceNative {
   [StructLayout(LayoutKind.Sequential)] public struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
   [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO value);
   [DllImport("kernel32.dll")] public static extern uint GetTickCount();
@@ -584,14 +584,14 @@ public static class MyraaPresenceNative {
   }
 }
 '@ -ErrorAction Stop
-$handle = [MyraaPresenceNative]::GetForegroundWindow()
+$handle = [UnknownAiPresenceNative]::GetForegroundWindow()
 $text = New-Object System.Text.StringBuilder 1024
-[void][MyraaPresenceNative]::GetWindowText($handle, $text, $text.Capacity)
+[void][UnknownAiPresenceNative]::GetWindowText($handle, $text, $text.Capacity)
 [uint32]$foregroundPid = 0
-[void][MyraaPresenceNative]::GetWindowThreadProcessId($handle, [ref]$foregroundPid)
+[void][UnknownAiPresenceNative]::GetWindowThreadProcessId($handle, [ref]$foregroundPid)
 $application = $null
 try { $application = (Get-Process -Id $foregroundPid -ErrorAction Stop).ProcessName } catch {}
-[pscustomobject]@{ idleSeconds=[MyraaPresenceNative]::IdleSeconds(); title=$text.ToString(); application=$application; pid=$foregroundPid } | ConvertTo-Json -Compress
+[pscustomobject]@{ idleSeconds=[UnknownAiPresenceNative]::IdleSeconds(); title=$text.ToString(); application=$application; pid=$foregroundPid } | ConvertTo-Json -Compress
 `;
   try {
     const output = execFileSync(
@@ -777,7 +777,7 @@ async function callDesktopAgent(
 
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.MYRAA_PORT) || 3000;
+  const PORT = Number(process.env.UNKNOWN_AI_PORT) || 3000;
   
   app.use(express.json({ limit: "4mb" }));
 
@@ -789,26 +789,26 @@ async function startServer() {
   const legacyMemoriesAtBoot = await loadMemories();
   const cognition = new CognitiveRuntime({
     dataDir: COGNITION_DATA_DIR,
-    projectRoot: process.env.MYRAA_APP_ROOT || process.cwd(),
+    projectRoot: process.env.UNKNOWN_AI_APP_ROOT || process.cwd(),
     logger: (entry) => appendLog("cognition.log", JSON.stringify(entry)),
   });
   await cognition.initialize(legacyMemoriesAtBoot);
 
   const apiHub = new ApiHubService({
     dataDir: COGNITION_DATA_DIR,
-    sourceUrl: process.env.MYRAA_PUBLIC_APIS_URL,
-    maximumAgeMs: Number(process.env.MYRAA_API_CATALOGUE_MAX_AGE_MS) || 86_400_000,
-    healthTimeoutMs: Number(process.env.MYRAA_API_HEALTH_TIMEOUT_MS) || 8_000,
+    sourceUrl: process.env.UNKNOWN_AI_PUBLIC_APIS_URL,
+    maximumAgeMs: Number(process.env.UNKNOWN_AI_API_CATALOGUE_MAX_AGE_MS) || 86_400_000,
+    healthTimeoutMs: Number(process.env.UNKNOWN_AI_API_HEALTH_TIMEOUT_MS) || 8_000,
   });
   await apiHub.initialize();
 
   // -------------------------------------------------------------------------
-  // MYRAA runtime: models, autonomous agent, permissions, presence, utilities.
+  // Unknown AI runtime: models, autonomous agent, permissions, presence, utilities.
   // -------------------------------------------------------------------------
-  if (process.env.MYRAA_LAUNCHED_BY === "electron") {
+  if (process.env.UNKNOWN_AI_LAUNCHED_BY === "electron") {
     seedElectronMultiProviderPresetIfMissing(COGNITION_DATA_DIR);
   }
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: COGNITION_DATA_DIR,
     callAgent: (tool, args, signal) => callDesktopAgent(tool, args, signal),
     getSecret: (name) => (name === "provider:gemini" ? getGeminiApiKey() : secretStore.get(name)),
@@ -941,10 +941,10 @@ async function startServer() {
     const allowed = isAuthorizedLocalHttpOrigin({
       host: String(req.headers.host || ""),
       origin: String(req.headers.origin || ""),
-      internalTokenHeader: String(req.headers["x-myraa-internal-token"] || ""),
+      internalTokenHeader: String(req.headers["x-unknown-ai-internal-token"] || ""),
       expectedInternalToken: LOCAL_API_TOKEN,
     });
-    if (!allowed) return res.status(403).json({ error: "MYRAA only accepts local requests." });
+    if (!allowed) return res.status(403).json({ error: "Unknown AI only accepts local requests." });
     next();
   });
   runtime.registerRoutes(app);
@@ -1078,7 +1078,7 @@ async function startServer() {
   });
   toolRegistry.register({
     name: "refreshApiCatalogue",
-    purpose: "Fetch and validate the public-apis catalogue into MYRAA's local registry.",
+    purpose: "Fetch and validate the public-apis catalogue into Unknown AI's local registry.",
     permission: "network",
     riskLevel: 1,
     timeoutMs: 35_000,
@@ -1116,7 +1116,7 @@ async function startServer() {
       : callDesktopAgent(tool, args, signal),
     emit: (event) => cognition.process(event).then(() => undefined),
   });
-  // The legacy cognition router now delegates to MYRAA's provider-independent
+  // The legacy cognition router now delegates to Unknown AI's provider-independent
   // router (background role), so goal planning respects model selection,
   // quotas, fallback policy and connectivity like everything else.
   const modelRouter = new ModelRouter({
@@ -1135,7 +1135,7 @@ async function startServer() {
     onCall: (entry) => appendLog("model_history.log", JSON.stringify(entry)),
   });
   // Endogenous thought selection is intentionally local and cheap. The Live
-  // model still turns an approved candidate into natural speech, but MYRAA's
+  // model still turns an approved candidate into natural speech, but Unknown AI's
   // mind no longer goes dead when a second generateContent quota is exhausted.
   cognition.setDeepThoughtGenerator(async (context) =>
     createContextualThoughtCandidate(context, runtime.settings.get().identity?.assistantName),
@@ -1342,12 +1342,12 @@ async function startServer() {
   eventsWss.on("connection", (ws) => runtime.handleEventsSocket(ws));
 
   server.on("upgrade", (request, socket, head) => {
-    // Only MYRAA's own windows may open these sockets: a web page in the
+    // Only Unknown AI's own windows may open these sockets: a web page in the
     // user's browser must never be able to listen in or drive the session.
     const allowed = isAuthorizedLocalHttpOrigin({
       host: String(request.headers.host || ""),
       origin: String(request.headers.origin || ""),
-      internalTokenHeader: String(request.headers["x-myraa-internal-token"] || ""),
+      internalTokenHeader: String(request.headers["x-unknown-ai-internal-token"] || ""),
       expectedInternalToken: LOCAL_API_TOKEN,
     });
     if (!allowed) {
@@ -1404,7 +1404,7 @@ async function startServer() {
   }
 
   server.listen(PORT, "127.0.0.1", () => {
-    logStartup(`Speed V2 server started on http://localhost:${PORT}`);
+    logStartup(`Unknown AI V2 server started on http://localhost:${PORT}`);
     console.log(`[Server] Running on http://localhost:${PORT}`);
     // Kick off the desktop agent (probe + auto-spawn) immediately on boot.
     ensureDesktopAgent()

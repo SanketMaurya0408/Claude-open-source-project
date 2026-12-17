@@ -20,7 +20,7 @@ import { appEvents } from "../shared/appEvents";
 import { FakeDesktop, ScriptedPlanner } from "./sim/fakeDesktop";
 
 async function harness(options: { trusted?: boolean; conflictWaitMs?: number } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-loop-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-loop-"));
   const desktop = new FakeDesktop();
   const planner = new ScriptedPlanner();
   const store = new TaskStore({ dataDir: dir });
@@ -161,7 +161,7 @@ test("SCENARIO 6: a vanished control causes re-observation and a new plan, not a
   assert.equal(h.desktop.sent.length, 1);
 });
 
-test("SCENARIO 12: MYRAA yields while the user is actively using the mouse, then resumes", async () => {
+test("SCENARIO 12: Unknown AI yields while the user is actively using the mouse, then resumes", async () => {
   const h = await harness({ trusted: true, conflictWaitMs: 200 });
   let userBusyUntil = Date.now() + 1_200;
   const pump = setInterval(() => {
@@ -229,7 +229,7 @@ test("invalid planner output is rejected by validation, never executed", async (
 
 test("grounding: a final answer cannot name files that were never observed", async () => {
   const { ungroundedClaims } = await import("../agent/loop");
-  const evidence = ['{"files":[{"path":"C:\\Users\\MSI\\MYRAA-agent-test\\thumbnail_final.png"}]}'];
+  const evidence = ['{"files":[{"path":"C:\\Users\\MSI\\UnknownAI-agent-test\\thumbnail_final.png"}]}'];
   assert.deepEqual(ungroundedClaims("The latest is thumbnail_final.png.", evidence, [], "x"), []);
   assert.deepEqual(ungroundedClaims("The latest thumbnail is thumbnail (41).jpeg.", evidence, [], "x"), ["thumbnail (41).jpeg"]);
   assert.deepEqual(ungroundedClaims("Saved Screenshot 2026-10-02 131204.png", ["e1 listitem 'Screenshot 2026-10-02 131204.png'"], [], "x"), []);
@@ -238,7 +238,7 @@ test("grounding: a final answer cannot name files that were never observed", asy
 
 test("references: an explicit folder in the request scopes file candidates", async () => {
   const { explicitFolderIn } = await import("../agent/references");
-  const folder = String.raw`C:\Users\MSI\MYRAA-agent-test`;
+  const folder = String.raw`C:\Users\MSI\UnknownAI-agent-test`;
   const call = async (_tool: string, args: Record<string, unknown>) => ({ ok: true, result: { exists: String(args.path) === folder, is_dir: true } });
   assert.equal(await explicitFolderIn(`${folder} folder pe jao aur latest thumbnail batao`, { call }), folder);
   assert.equal(await explicitFolderIn("latest thumbnail batao", { call }), null);

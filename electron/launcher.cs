@@ -4,11 +4,11 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Speed")]
-[assembly: AssemblyDescription("Speed Desktop Companion Launcher")]
-[assembly: AssemblyProduct("Speed")]
-[assembly: AssemblyCompany("Speed")]
-[assembly: AssemblyCopyright("Copyright © 2026 Speed")]
+[assembly: AssemblyTitle("Unknown AI")]
+[assembly: AssemblyDescription("Unknown AI Desktop Companion Launcher")]
+[assembly: AssemblyProduct("Unknown AI")]
+[assembly: AssemblyCompany("Unknown AI")]
+[assembly: AssemblyCopyright("Copyright © 2026 Unknown AI")]
 [assembly: AssemblyVersion("2.1.0.0")]
 [assembly: AssemblyFileVersion("2.1.0.0")]
 
@@ -18,17 +18,13 @@ internal static class Program
     private static int Main(string[] args)
     {
         string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        string runtimePath = Path.Combine(baseDirectory, "Speed-runtime.exe");
-        if (!File.Exists(runtimePath))
-        {
-            runtimePath = Path.Combine(baseDirectory, "MYRAA-runtime.exe");
-        }
+        string runtimePath = Path.Combine(baseDirectory, "Unknown AI-runtime.exe");
 
         if (!File.Exists(runtimePath))
         {
             MessageBox.Show(
-                "Speed-runtime.exe is missing. Reinstall Speed and try again.",
-                "Speed failed to start",
+                "Unknown AI-runtime.exe is missing. Reinstall Unknown AI and try again.",
+                "Unknown AI failed to start",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             return 1;
@@ -37,7 +33,7 @@ internal static class Program
         try
         {
             // Electron rejects several globally configured Node flags before the
-            // JavaScript main process starts. Keep those flags out of Speed while
+            // JavaScript main process starts. Keep those flags out of Unknown AI while
             // leaving the user's system-wide configuration untouched.
             Environment.SetEnvironmentVariable("NODE_OPTIONS", null, EnvironmentVariableTarget.Process);
             Environment.SetEnvironmentVariable("ELECTRON_RUN_AS_NODE", null, EnvironmentVariableTarget.Process);
@@ -53,7 +49,7 @@ internal static class Program
             if (runtime == null) return 1;
 
             // The electron-builder portable wrapper owns a temporary extracted
-            // directory and removes it as soon as Speed.exe exits. Keep this
+            // directory and removes it as soon as Unknown AI.exe exits. Keep this
             // lightweight launcher alive until Electron closes so the portable
             // runtime and its bundled desktop agent remain available.
             runtime.WaitForExit();
@@ -62,8 +58,8 @@ internal static class Program
         catch (Exception error)
         {
             MessageBox.Show(
-                "Speed could not be launched.\r\n\r\n" + error.Message,
-                "Speed failed to start",
+                "Unknown AI could not be launched.\r\n\r\n" + error.Message,
+                "Unknown AI failed to start",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             return 1;

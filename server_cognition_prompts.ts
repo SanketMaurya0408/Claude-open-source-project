@@ -11,7 +11,7 @@ import type { Memory } from "./src/lib/memoryTypes";
 
 function assistantNameGroup(assistantName?: string): string {
   const clean = sanitizeAssistantName(assistantName, DEFAULT_ASSISTANT_NAME).toLowerCase();
-  const base = ["speed", "myraa", "friday", "jarvis", "edith"];
+  const base = ["unknown ai", "friday", "jarvis", "edith"];
   if (clean && !base.includes(clean)) base.unshift(clean);
   return base.map(escapeRegExp).join("|");
 }
@@ -91,7 +91,7 @@ export function createContextualThoughtCandidate(
   const activeName = sanitizeAssistantName(assistantName, DEFAULT_ASSISTANT_NAME);
   const { thread } = context;
   const lastUser = (thread.lastUserStatement || "").trim();
-  const lastMyraa = (thread.lastMyraaStatement || "").trim();
+  const lastUnknownAi = (thread.lastUnknownAiStatement || "").trim();
   const timestamp = Date.now();
   const make = (
     origin: ThoughtCandidate["origin"],
@@ -144,8 +144,8 @@ export function createContextualThoughtCandidate(
     );
   }
 
-  if (!lastUser || !lastMyraa) return null;
-  if (isFeedbackAboutMyraa(lastUser, activeName)) {
+  if (!lastUser || !lastUnknownAi) return null;
+  if (isFeedbackAboutUnknownAi(lastUser, activeName)) {
     return make(
       "reflection",
       `The user criticized ${activeName}'s conversational presence in "${lastUser}". Inspect ${activeName}'s last response for one concrete bot-like pattern and state the better behavior naturally. Use zero questions. Do not claim emotional connection and do not suggest collecting more preferences, routines, memories, or personal data.`,
@@ -163,8 +163,8 @@ export function createContextualThoughtCandidate(
   }
   const meaningfulMemory = context.relevantMemories.find((memory) =>
     memory.importance >= 0.62
-    && hasDistinctiveTopicOverlap(`${lastUser} ${lastMyraa}`, memory.content)
-    && !roughlyContained(lastMyraa, memory.content),
+    && hasDistinctiveTopicOverlap(`${lastUser} ${lastUnknownAi}`, memory.content)
+    && !roughlyContained(lastUnknownAi, memory.content),
   );
   if (meaningfulMemory) {
     return make(
@@ -184,7 +184,7 @@ export function createContextualThoughtCandidate(
     );
   }
 
-  if (isSimpleResolvedCommand(lastUser) || isClosedAnswer(lastUser, lastMyraa)) return null;
+  if (isSimpleResolvedCommand(lastUser) || isClosedAnswer(lastUser, lastUnknownAi)) return null;
   const topicSeed = thread.unresolvedPoints.at(-1) || lastUser;
   return make(
     "unfinished_thread",
@@ -210,16 +210,16 @@ function isFeelingOrFeedback(text: string): boolean {
   return /\b(feel|feels|feeling|lagta|lagti|missing|annoy|irritat|boring|robot|chatbot|human|natural|real|problem|issue|pasand|weird|awkward)\b/i.test(text);
 }
 
-function isFeedbackAboutMyraa(text: string, assistantName?: string): boolean {
+function isFeedbackAboutUnknownAi(text: string, assistantName?: string): boolean {
   const names = assistantNameGroup(assistantName);
-  const namesMyraa = new RegExp(`\\b(${names}|you|your|tum|tumhe|tumko|aap|aapko|she|her|he|him|his)\\b`, "i").test(text);
+  const namesUnknownAi = new RegExp(`\\b(${names}|you|your|tum|tumhe|tumko|aap|aapko|she|her|he|him|his)\\b`, "i").test(text);
   const critiquesPresence = /\b(bot|robot|chatbot|human|natural|real|alive|missing|scripted|artificial|reply|respond|react|talk|speak|feel)\b/i.test(text);
-  return namesMyraa && critiquesPresence;
+  return namesUnknownAi && critiquesPresence;
 }
 
 function hasDistinctiveTopicOverlap(exchange: string, memory: string): boolean {
   const ignored = new Set([
-    "about", "after", "again", "assistant", "because", "could", "have", "just", "myraa", "speed",
+    "about", "after", "again", "assistant", "because", "could", "have", "just", "unknown", "speed",
     "should", "something", "that", "their", "there", "these", "they", "this", "user", "want",
     "what", "when", "where", "which", "with", "would", "your", "aapko", "kuch", "mujhe",
   ]);
@@ -240,9 +240,9 @@ function isSimpleResolvedCommand(text: string): boolean {
   return /\b(open|close|minimi[sz]e|maximi[sz]e|delete|rename|move|play|pause|band kar|khol|kar do|set volume)\b/i.test(text);
 }
 
-function isClosedAnswer(user: string, myraa: string): boolean {
+function isClosedAnswer(user: string, unknownAi: string): boolean {
   const userWasQuestion = /\?|^(what|who|when|where|how|why|kya|kaun|kab|क्य|आज)/i.test(user);
-  return userWasQuestion && !/\b(maybe|later|not sure|confused|decide|soch|pata nahi)\b/i.test(user) && myraa.length > 30;
+  return userWasQuestion && !/\b(maybe|later|not sure|confused|decide|soch|pata nahi)\b/i.test(user) && unknownAi.length > 30;
 }
 
 export function buildInitiativePrompt(

@@ -127,7 +127,7 @@ export class AutonomousMind {
           }
         : background;
       const opportunityKey = thoughtContext
-        ? `${thoughtContext.thread.id}:${thoughtContext.thread.lastUserAt || 0}:${thoughtContext.thread.lastMyraaAt || 0}:${thoughtContext.reason}`
+        ? `${thoughtContext.thread.id}:${thoughtContext.thread.lastUserAt || 0}:${thoughtContext.thread.lastUnknownAiAt || 0}:${thoughtContext.reason}`
         : "";
       const deepMomentDue = opportunityKey !== this.lastDeepOpportunityKey
         || at - this.lastDeepOpportunityAt >= 60_000;

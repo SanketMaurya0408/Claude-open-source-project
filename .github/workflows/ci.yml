@@ -1,4 +1,4 @@
-name: Speed CI
+name: Unknown AI CI
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
 
       - name: Run type-check, core, character, and Python tests
         env:
-          MYRAA_PYTHON: python
+          UNKNOWN_AI_PYTHON: python
         run: npm test
 
       - name: Build production bundles and Windows installers
@@ -47,7 +47,7 @@ jobs:
 
       - name: Run full test suite
         env:
-          MYRAA_PYTHON: python
+          UNKNOWN_AI_PYTHON: python
         run: npm run test:all
 
       - name: Smoke-test dev and packaged Electron stacks
@@ -57,7 +57,7 @@ jobs:
 
       - name: Validate public installer packaging
         run: |
-          $env:VITE_MYRAA_PUBLIC = "1"
+          $env:VITE_UNKNOWN_AI_PUBLIC = "1"
           npm run build
           npx electron-builder --config electron-builder.public.yml --win dir --publish never
 
@@ -65,8 +65,8 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: actions/upload-artifact@v4
         with:
-          name: speed-windows-v2
+          name: unknown-ai-windows-v2
           path: |
-            release/Speed-Setup-*.exe
-            release/Speed-Portable-*.exe
+            release/Unknown-AI-Setup-*.exe
+            release/Unknown-AI-Portable-*.exe
             release/SHA256SUMS.txt

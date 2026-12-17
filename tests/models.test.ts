@@ -15,7 +15,7 @@ import { ModelError, type GenerateRequest, type GenerateResponse, type ModelDefi
 import { parseModelJson, validateJson } from "../shared/jsonSchema";
 
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "myraa-models-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-models-"));
 }
 
 class FakeProvider implements ModelProvider {
@@ -126,7 +126,7 @@ test("adding a model is configuration only (models.json)", async () => {
 
 test("legacy env model routes migrate into the new selection", async () => {
   const registry = new ModelRegistry(tempDir(), () => "k");
-  await registry.initialize({ MYRAA_REASONING_MODEL: "gemini-3.8-flash", MYRAA_SPEECH_MODEL: "gemini-3.8-live" });
+  await registry.initialize({ UNKNOWN_AI_REASONING_MODEL: "gemini-3.8-flash", UNKNOWN_AI_SPEECH_MODEL: "gemini-3.8-live" });
   assert.equal(registry.getSelection().brain, "gemini-3.8-flash");
   assert.equal(registry.getSelection().live, "gemini-3.8-live");
 });

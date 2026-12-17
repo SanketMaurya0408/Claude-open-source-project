@@ -139,9 +139,9 @@ class FileToolsSecurityTests(unittest.TestCase):
 
         req = SimpleNamespace(
             client=SimpleNamespace(host="127.0.0.1"),
-            headers={"x-myraa-token": "tökén-não-ascii"},
+            headers={"x-unknown-ai-token": "tökén-não-ascii"},
         )
-        with patch.dict("os.environ", {"MYRAA_INTERNAL_TOKEN": "expected-secret"}):
+        with patch.dict("os.environ", {"UNKNOWN_AI_INTERNAL_TOKEN": "expected-secret"}):
             with self.assertRaises(HTTPException) as caught:
                 agent_main._verify_internal_request(req)  # type: ignore[arg-type]
             self.assertEqual(caught.exception.status_code, 401)

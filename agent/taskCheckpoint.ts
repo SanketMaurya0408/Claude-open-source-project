@@ -280,7 +280,7 @@ export class TaskCheckpointStore {
 let defaultCheckpointStore: TaskCheckpointStore | null = null;
 export function getTaskCheckpointStore(dataDir?: string): TaskCheckpointStore {
   if (!defaultCheckpointStore) {
-    const dir = dataDir || (process.env.MYRAA_DATA_DIR ? process.env.MYRAA_DATA_DIR : path.join(process.cwd(), ".myraa-data"));
+    const dir = dataDir || (process.env.UNKNOWN_AI_DATA_DIR ? process.env.UNKNOWN_AI_DATA_DIR : path.join(process.cwd(), ".unknown-ai-data"));
     defaultCheckpointStore = new TaskCheckpointStore(dir);
   }
   return defaultCheckpointStore;

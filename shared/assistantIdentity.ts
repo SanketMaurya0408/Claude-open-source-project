@@ -3,17 +3,17 @@
  * Shared across backend prompts, settings persistence, and React UI.
  */
 
-export const DEFAULT_ASSISTANT_NAME = "Speed";
+export const DEFAULT_ASSISTANT_NAME = "Unknown AI";
 
 export const PRESET_ASSISTANT_NAMES: readonly string[] = [
-  "Speed",
+  "Unknown AI",
   "Friday",
   "Jarvis",
   "Edith",
 ];
 
 export interface AssistantIdentitySettings {
-  /** Active display & AI persona name (e.g. "Speed", "Friday", "Jarvis", "Edith", or custom). */
+  /** Active display & AI persona name (e.g. "Unknown AI", "Friday", "Jarvis", "Edith", or custom). */
   assistantName: string;
   /** User-saved quick-switch names (supports multiple custom & preset names). */
   savedNames: string[];

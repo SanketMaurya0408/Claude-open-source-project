@@ -51,20 +51,20 @@ const FALLBACK_PROVIDERS: SelectableProvider[] = [
   },
 ];
 
-const SESSION_BYPASS_KEY = "speed.onboardingBypass";
+const SESSION_BYPASS_KEY = "unknown-ai.onboardingBypass";
 
 async function readJsonResponse(res: Response): Promise<ApiResponse> {
   const contentType = res.headers.get("content-type") ?? "";
   const body = await res.text();
   if (!contentType.includes("application/json") || !body.trim()) {
     throw new Error(
-      "Speed backend is not running. Start the main app with npm run dev and open http://localhost:3000.",
+      "Unknown AI backend is not running. Start the main app with npm run dev and open http://localhost:3000.",
     );
   }
   try {
     return JSON.parse(body) as ApiResponse;
   } catch {
-    throw new Error("Speed backend returned an invalid response. Restart the main app and try again.");
+    throw new Error("Unknown AI backend returned an invalid response. Restart the main app and try again.");
   }
 }
 
@@ -179,7 +179,7 @@ export function ApiKeyGate({ children }: { children: ReactNode }) {
       {phase === "checking" ? (
         <div className="flex flex-col items-center gap-4 text-white/60">
           <Loader2 className="h-7 w-7 animate-spin" />
-          <span className="text-sm tracking-wide">Starting Speed…</span>
+          <span className="text-sm tracking-wide">Starting Unknown AI…</span>
         </div>
       ) : (
         <form
@@ -190,7 +190,7 @@ export function ApiKeyGate({ children }: { children: ReactNode }) {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 ring-1 ring-white/10">
               <KeyRound className="h-6 w-6 text-indigo-200" />
             </div>
-            <h1 className="text-xl font-semibold tracking-tight">Welcome to Speed</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Welcome to Unknown AI</h1>
             <p className="mt-2 text-sm leading-relaxed text-white/55">
               Connect a Gemini, Groq, NVIDIA NIM, or Hugging Face key, or start local Ollama — keys stay encrypted on this PC.
             </p>

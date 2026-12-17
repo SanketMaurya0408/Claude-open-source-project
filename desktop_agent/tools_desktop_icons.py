@@ -32,7 +32,7 @@ def _executor() -> ThreadPoolExecutor:
 
                 pythoncom.CoInitialize()
 
-            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="myraa-icons", initializer=init)
+            _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="unknown-ai-icons", initializer=init)
         return _EXECUTOR
 
 

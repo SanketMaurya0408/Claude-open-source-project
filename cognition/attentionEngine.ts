@@ -122,7 +122,7 @@ function defaultSignals(event: CognitiveEvent) {
 function inferInterruptionCost(situation: SituationSnapshot): number {
   if (situation.pendingRisk?.level && situation.pendingRisk.level >= 3) return 0.05;
   if (situation.userSpeaking) return 0.98;
-  if (situation.myraaSpeaking) return 0.75;
+  if (situation.unknownAiSpeaking) return 0.75;
   if (situation.userActivity === "away") return 0.85;
   const app = `${situation.activeApp || ""} ${situation.activeWindow || ""}`.toLowerCase();
   if (/obs|premiere|resolve|game|youtube|netflix|meet|zoom|presentation/.test(app)) return 0.78;

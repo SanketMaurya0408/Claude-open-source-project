@@ -115,7 +115,7 @@ export class ScreenUnderstandingEngine {
   private onCaptureIndicatorCallback?: (status: "idle" | "capturing" | "analyzing") => void;
 
   constructor(tempDir?: string) {
-    this.tempDir = tempDir || path.join(os.tmpdir(), "myraa-screen-frames");
+    this.tempDir = tempDir || path.join(os.tmpdir(), "unknown-ai-screen-frames");
     try {
       if (!fs.existsSync(this.tempDir)) {
         fs.mkdirSync(this.tempDir, { recursive: true });

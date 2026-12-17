@@ -10,7 +10,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const originArg = process.argv.find((arg) => typeof arg === 'string' && arg.startsWith('--server-origin='));
-const defaultPort = Number(process.env.MYRAA_PORT) || 3000;
+const defaultPort = Number(process.env.UNKNOWN_AI_PORT) || 3000;
 const serverOrigin = originArg ? originArg.split('=').slice(1).join('=') : `http://127.0.0.1:${defaultPort}`;
 const tokenArg = process.argv.find((arg) => typeof arg === 'string' && arg.startsWith('--internal-token='));
 const internalToken = tokenArg ? tokenArg.split('=').slice(1).join('=') : '';

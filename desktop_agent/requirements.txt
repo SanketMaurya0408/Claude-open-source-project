@@ -1,4 +1,4 @@
-# MYRAA Desktop Control Agent - Python dependencies
+# Unknown AI Desktop Control Agent - Python dependencies
 # Install with Python 3.11+ / 3.13, e.g.:
 #   desktop_agent\.venv\Scripts\python.exe -m pip install -r desktop_agent\requirements.txt
 # NOTE: pytesseract also requires the Tesseract OCR engine to be installed

@@ -1,7 +1,7 @@
-"""Speed Desktop Control Agent.
+"""Unknown AI Desktop Control Agent.
 
-A local FastAPI service exposing Speed desktop automation tools that
-Speed's Node bridge (server.ts) calls over HTTP. This module package only
+A local FastAPI service exposing Unknown AI desktop automation tools that
+Unknown AI's Node bridge (server.ts) calls over HTTP. This module package only
 hosts tool code; run with:
 
     uvicorn desktop_agent.main:app --host 127.0.0.1 --port 8765

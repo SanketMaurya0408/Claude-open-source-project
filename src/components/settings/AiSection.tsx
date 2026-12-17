@@ -66,7 +66,7 @@ function GeminiKeyBox({ onSaved }: { onSaved?: () => void }) {
           <KeyRound size={14} className="text-indigo-300" />
           <div>
             <div className="text-xs text-slate-100">Google Gemini API key</div>
-            <div className="text-[11px] text-slate-500">Stored encrypted by the local Speed backend. It is never shown again.</div>
+            <div className="text-[11px] text-slate-500">Stored encrypted by the local Unknown AI backend. It is never shown again.</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ function OtherProviderKeys({ catalogue, onChanged }: { catalogue: ModelCatalogue
     }
   };
   return (
-    <Group title="Other providers" hint="Optional. Add a key only for providers you want Speed to use. Hugging Face tokens require the 'Inference Providers' permission.">
+    <Group title="Other providers" hint="Optional. Add a key only for providers you want Unknown AI to use. Hugging Face tokens require the 'Inference Providers' permission.">
       {providers.map((p) => (
         <div key={p.id} className="flex items-center gap-2 px-4 py-3">
           <div className="w-40 shrink-0">

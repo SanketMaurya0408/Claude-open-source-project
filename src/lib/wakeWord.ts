@@ -1,9 +1,9 @@
 /**
- * MYRAA Wake Word Detector (V2).
+ * Unknown AI Wake Word Detector (V2).
  *
  * Uses the browser-native Web Speech API (webkitSpeechRecognition) for
  * continuous, always-listening keyword detection. Zero dependencies, runs
- * entirely in the MYRAA browser tab.
+ * entirely in the Unknown AI browser tab.
  *
  * Design goals (per V2 spec):
  *   - Very low CPU: relies on the browser's native speech engine (no FFT loop).
@@ -13,9 +13,9 @@
  *   - Activation sound + state callback on detection.
  *
  * Public API:
- *   const det = new MyraaWakeWordDetector();
+ *   const det = new UnknownAiWakeWordDetector();
  *   det.start({ phrase, sensitivity, onTriggered, onState });
- *   det.setPhrase("hey myraa");
+ *   det.setPhrase("hey unknown ai");
  *   det.setSensitivity(60);
  *   det.stop();
  */
@@ -61,7 +61,7 @@ export interface WakeWordOptions {
   onState?: (state: WakeWordState) => void;
 }
 
-export class MyraaWakeWordDetector {
+export class UnknownAiWakeWordDetector {
   private recognition: SpeechRecognitionLike | null = null;
   private ctor: SpeechRecognitionCtor | null;
   private phrase = "hey friday";

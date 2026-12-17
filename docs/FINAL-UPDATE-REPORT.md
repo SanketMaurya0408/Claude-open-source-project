@@ -1,4 +1,4 @@
-# MYRAA final update: development report
+# Unknown AI final update: development report
 
 Version 1.4.2 · October 2026 · Windows desktop (Electron + Node backend + Python desktop agent + React/three.js renderer)
 
@@ -7,10 +7,10 @@ This report covers what the final update added, how each part was verified, and 
 ## 1. What changed
 
 ### Fixes in 1.4.2
-- **Blank dark MYRAA window:** an empty window (Electron's background with nothing painted) is now detected and recovered:
+- **Blank dark Unknown AI window:** an empty window (Electron's background with nothing painted) is now detected and recovered:
   - every 15 s, a window that stops answering or has an empty page is reloaded;
   - a page that fails to load is retried;
-  - an interface error shows "MYRAA hit a problem and is reloading…" and reloads, instead of unmounting everything;
+  - an interface error shows "Unknown AI hit a problem and is reloading…" and reloads, instead of unmounting everything;
   - a backend that stops answering for about 45 s is restarted;
   - page errors are written to `logs/crash.log`.
 - **Peeking hands:** her hands now hold the screen edge at head height with fingers up, her head tilts around the edge, and the far arm crosses her chest. Before, her hands were crossed in front of her chest at odd angles.
@@ -30,7 +30,7 @@ This report covers what the final update added, how each part was verified, and 
 - **Hide and peek:** she hides about 4× more often (Playful: about 8×) and comes back after 15–45 s. She tiptoes away (crouched, hands up, looking back over her shoulder) and peeks back in, hands first.
 - **A companion freeze:** a walk could be given a non-number position, which threw inside a timer on every tick. Positions are now checked, and a failing timer stops cleanly.
 - **Lower memory use:** the main window's 3D character is unloaded 20 s after the window is hidden in the tray, and rebuilt when it is shown again. The desktop companion is unaffected.
-- **Your PC was out of memory during testing:** Windows reported "the paging file is too small" (error 1455) and could not start new processes. While that happens, apps fail to open and programs crash. MYRAA is not the main user: at the time, Filmora, Wallpaper Engine, Chrome, two ChatGPT windows, Discord and Steam held most of the memory. A larger page file, or closing unused apps, prevents it.
+- **Your PC was out of memory during testing:** Windows reported "the paging file is too small" (error 1455) and could not start new processes. While that happens, apps fail to open and programs crash. Unknown AI is not the main user: at the time, Filmora, Wallpaper Engine, Chrome, two ChatGPT windows, Discord and Steam held most of the memory. A larger page file, or closing unused apps, prevents it.
 
 ### New in 1.4.0: speed, stability and a living desktop companion
 
@@ -42,7 +42,7 @@ This report covers what the final update added, how each part was verified, and 
   - Routine steps use low thinking; only recovery steps and screenshot steps think harder.
 
 **Crash protection**
-- **Backend:** one unhandled promise rejection used to kill it, and Electron then closed MYRAA. Both now log a stack trace (keys redacted) and keep running. If the backend does exit, it restarts automatically, giving up after 4 crashes in 5 minutes.
+- **Backend:** one unhandled promise rejection used to kill it, and Electron then closed Unknown AI. Both now log a stack trace (keys redacted) and keep running. If the backend does exit, it restarts automatically, giving up after 4 crashes in 5 minutes.
 - **Windows:** crashed or hung pages reload themselves (at most 3 times a minute). GPU and renderer crashes are logged to `logs/crash.log`.
 - **Character:** a lost WebGL context rebuilds her, and one bad frame no longer freezes her for good.
 
@@ -57,7 +57,7 @@ This report covers what the final update added, how each part was verified, and 
   - While seated she kicks her legs in bursts, changes style, stretches her arms over her head with a yawn, yawns behind her hand, and looks around.
 - **Lazy idle moves:** overhead stretch with a yawn, hand-to-mouth yawn, hands clasped behind her back, tucking her hair, giggling.
 - **She lives on her own:** walks along the taskbar and window tops with a real walk cycle (feet planted; walk speed is computed from her leg length), sits down, gets up, and stretches. Settings → Character & companion → *How lively* (Calm / Normal / Playful) and *Walk around*.
-- **Hide and peek:** now and then she walks off a screen edge (only an edge with no second monitor beyond it). When you call her, or by herself later, she peeks back in: hands first, then her tilted head, then she steps out and waves. Talking to MYRAA calls her out.
+- **Hide and peek:** now and then she walks off a screen edge (only an edge with no second monitor beyond it). When you call her, or by herself later, she peeks back in: hands first, then her tilted head, then she steps out and waves. Talking to Unknown AI calls her out.
 - **Desktop icon game (opt-in):** she walks to a waist-high desktop icon, grabs it, and tugs it a few steps. The icon's original spot is saved first (`companion/icon-positions.json`). Say "put the icons back" (voice tool `companionAction`), or use her right-click menu or the tray, and every icon she moved glides back. This uses the documented Windows Shell interface (`IFolderView`); no Explorer memory is read or written. It is off by default for new installs and turned on for you, because you asked for it.
 - **Stands out from the wallpaper:** a thin dark contour, a faint light halo and a soft drop shadow, plus a contact shadow under her feet. Adjustable with *Stand out from the wallpaper*.
 - **Lighter on Windows:** the companion renders at 45 fps while idle and at full rate only while she moves or is being dragged.
@@ -71,16 +71,16 @@ This report covers what the final update added, how each part was verified, and 
 - **Live settings.** The step limit and the mouse-conflict wait now take effect immediately instead of only after a restart.
 
 ### App UI
-- **Task panel (HUD).** Shows the running task, its plan with the current step, recent actions, and Pause / Resume / Take over / Hand back / Stop buttons. MYRAA's questions can be answered by clicking an option or typing. An *Emergency stop* button and an offer to continue an interrupted task are included.
-- **Approval dialog.** Shows what MYRAA wants to do, the details, and a countdown. *Allow for this session* appears where the backend permits it. Approvals always appear, even with the task panel hidden. When MYRAA's window is hidden or unfocused, Windows shows a notification and the taskbar icon flashes.
+- **Task panel (HUD).** Shows the running task, its plan with the current step, recent actions, and Pause / Resume / Take over / Hand back / Stop buttons. Unknown AI's questions can be answered by clicking an option or typing. An *Emergency stop* button and an offer to continue an interrupted task are included.
+- **Approval dialog.** Shows what Unknown AI wants to do, the details, and a countdown. *Allow for this session* appears where the backend permits it. Approvals always appear, even with the task panel hidden. When Unknown AI's window is hidden or unfocused, Windows shows a notification and the taskbar icon flashes.
 - **Model selector.** A brain icon in the header picks the brain, voice and background models. It shows availability, lets you test a model, re-check availability and toggle automatic fallback.
 - **Settings redesign.** Sidebar sections: General, AI models & keys, Voice, PC control & safety, Privacy, Presence, Character & companion, System, About. Only settings the app actually honours are shown. Privacy uses the enforced permission system (screen, clipboard, microphone, camera).
-- **First-run onboarding.** Welcome → character → AI → what MYRAA may do → presence and companion → done. It can be re-run from Settings → System.
+- **First-run onboarding.** Welcome → character → AI → what Unknown AI may do → presence and companion → done. It can be re-run from Settings → System.
 
 ### Characters
 - **Generic import.** Any PMX character imports from a local folder, with skeleton and finger mapping, a physics-chain analysis and an honest compatibility report. All 7 supplied models plus the built-in Evelyn import and pass the 15 runtime checks.
 - **Character Studio.** Direct grab-and-drag posing with IK, individual finger joints, physics tuning and WASD camera keys.
-- **Desktop companion.** MYRAA stands or sits on your desktop or taskbar, can be dragged and thrown, and has a tray menu.
+- **Desktop companion.** Unknown AI stands or sits on your desktop or taskbar, can be dragged and thrown, and has a tray menu.
 
 ### Graphics: realism shading (new)
 A **Realism** slider (Settings → Character & companion; default 85%) blends the original anime shader with physically based shading:
@@ -150,6 +150,6 @@ Skirt, jacket and sleeve strands used to be simulated as independent sticks. The
 ## 5. Build
 ```
 npm test          # type check + agent + character + Python tests
-npm run dist      # renderer + backend + launcher → release/MYRAA-Setup-<version>.exe and MYRAA-Portable-<version>.exe
+npm run dist      # renderer + backend + launcher → release/Unknown-AI-Setup-<version>.exe and Unknown-AI-Portable-<version>.exe
 python -m PyInstaller desktop_agent.spec --noconfirm --distpath agent_dist --workpath agent_build   # rebuild the frozen agent when its code changes
 ```

@@ -1,8 +1,8 @@
 /**
  * Real-time lip sync.
  *
- * MYRAA's voice arrives as streamed PCM with no phoneme track, so visemes are
- * estimated from the live spectrum of `MyraaAudioSession.outputAnalyser`.
+ * Unknown AI's voice arrives as streamed PCM with no phoneme track, so visemes are
+ * estimated from the live spectrum of `UnknownAiAudioSession.outputAnalyser`.
  *
  * This is a formant-band estimator, not a phoneme recogniser. It reads two
  * cues that map well onto the Japanese five-vowel morph set every PMX model

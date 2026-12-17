@@ -3,7 +3,7 @@
  *
  * Built-in defaults are merged with `<data>/models/models.json`, which may add
  * new providers/models or override fields of existing ones by ID. Provider
- * adapters are created from `apiType`; nothing else in MYRAA branches on a
+ * adapters are created from `apiType`; nothing else in Unknown AI branches on a
  * provider or model name.
  */
 import path from "node:path";
@@ -90,9 +90,9 @@ export class ModelRegistry {
       this.selection = { ...DEFAULT_SELECTION, ...storedSelection };
     } else {
       // Migrate the previous env-based route so an existing setup keeps its model.
-      const legacy = (legacyEnv.MYRAA_REASONING_MODEL || "").split(",")[0]?.trim();
+      const legacy = (legacyEnv.UNKNOWN_AI_REASONING_MODEL || "").split(",")[0]?.trim();
       if (legacy && this.models.has(legacy)) this.selection.brain = legacy;
-      const legacyLive = (legacyEnv.MYRAA_SPEECH_MODEL || "").split(",")[0]?.trim();
+      const legacyLive = (legacyEnv.UNKNOWN_AI_SPEECH_MODEL || "").split(",")[0]?.trim();
       if (legacyLive && this.models.get(legacyLive)?.capabilities.liveAudio) this.selection.live = legacyLive;
     }
     if (this.selection.brain !== "auto" && !this.models.has(this.selection.brain)) this.selection.brain = DEFAULT_SELECTION.brain;

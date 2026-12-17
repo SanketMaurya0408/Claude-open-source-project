@@ -1,5 +1,5 @@
 /* ===========================================================================
- * MYRAA — Electron main process (Phase 1)
+ * Unknown AI — Electron main process (Phase 1)
  * ---------------------------------------------------------------------------
  * Responsibilities in this phase:
  *   1. Enforce a single running instance.
@@ -50,10 +50,10 @@ function isTrustedIpcSender(event, allowWorker = false) {
 
 // --- Constants -------------------------------------------------------------
 // The installed app uses its own uncommon port: 3000 is what Vite, Next,
-// Remotion Studio etc. use, and with one of those running MYRAA's window
+// Remotion Studio etc. use, and with one of those running Unknown AI's window
 // opened *their* page. Development keeps 3000. If the port is taken anyway,
 // the next free one is used (see choosePort).
-const PREFERRED_PORT = Number(process.env.MYRAA_PORT) || (app.isPackaged ? 47130 : 3000);
+const PREFERRED_PORT = Number(process.env.UNKNOWN_AI_PORT) || (app.isPackaged ? 47130 : 3000);
 let SERVER_PORT = PREFERRED_PORT;
 // 127.0.0.1, not "localhost": the server listens on IPv4 loopback only, and
 // "localhost" can resolve to ::1, where another app on the same port answers.
@@ -75,8 +75,8 @@ async function choosePort() {
   return PREFERRED_PORT;
 }
 
-/** GET /api/config and check the answer really comes from MYRAA's backend. */
-function askMyraa(timeoutMs, onResult) {
+/** GET /api/config and check the answer really comes from Unknown AI's backend. */
+function askUnknownAi(timeoutMs, onResult) {
   let done = false;
   const finish = (ok) => {
     if (done) return;
@@ -150,26 +150,26 @@ function startBackend() {
   // In development this file won't exist, so the backend falls back to running
   // the agent from source with a local Python interpreter.
   const agentExe = app.isPackaged
-    ? path.join(process.resourcesPath, 'agent', 'myraa-agent.exe')
-    : path.join(APP_ROOT, 'agent_dist', 'myraa-agent', 'myraa-agent.exe');
+    ? path.join(process.resourcesPath, 'agent', 'unknown-ai-agent.exe')
+    : path.join(APP_ROOT, 'agent_dist', 'unknown-ai-agent', 'unknown-ai-agent.exe');
 
   const env = {
     ...process.env,
     NODE_ENV: 'production',
     ELECTRON_RUN_AS_NODE: '1',
-    MYRAA_LAUNCHED_BY: 'electron',
-    MYRAA_DATA_DIR: dataDir,
-    MYRAA_APP_ROOT: APP_ROOT,
-    MYRAA_PORT: String(SERVER_PORT),
-    MYRAA_LOCAL_API_TOKEN: LOCAL_API_TOKEN,
+    UNKNOWN_AI_LAUNCHED_BY: 'electron',
+    UNKNOWN_AI_DATA_DIR: dataDir,
+    UNKNOWN_AI_APP_ROOT: APP_ROOT,
+    UNKNOWN_AI_PORT: String(SERVER_PORT),
+    UNKNOWN_AI_LOCAL_API_TOKEN: LOCAL_API_TOKEN,
   };
   if (app.isPackaged) {
     // The desktop agent uses this exact executable for the per-user Windows
     // auto-start entry. It must never point at source scripts or Python.
-    env.MYRAA_EXECUTABLE = process.execPath;
+    env.UNKNOWN_AI_EXECUTABLE = process.execPath;
   }
   if (fs.existsSync(agentExe)) {
-    env.MYRAA_AGENT_EXE = agentExe;
+    env.UNKNOWN_AI_AGENT_EXE = agentExe;
   }
 
   serverProcess = spawn(process.execPath, [SERVER_ENTRY], {
@@ -217,7 +217,7 @@ function startBackend() {
     if (serverProcess === child) serverProcess = null;
     if (isQuitting) return;
     // The backend died on its own: record why, then bring it back instead of
-    // closing MYRAA. Bounded: after 4 crashes in 5 minutes, give up and tell
+    // closing Unknown AI. Bounded: after 4 crashes in 5 minutes, give up and tell
     // the user rather than restart-looping.
     logCrash(`backend exited (code ${code}, signal ${signal})\n${redact(backendStderr).slice(-4_000)}`);
     const now = Date.now();
@@ -225,8 +225,8 @@ function startBackend() {
     backendCrashes.push(now);
     if (backendCrashes.length > 4) {
       dialog.showErrorBox(
-        'Speed backend stopped',
-        `The Speed backend keeps stopping (code ${code}, signal ${signal}). Details are in ${path.join(app.getPath('userData'), 'logs', 'crash.log')}.`,
+        'Unknown AI backend stopped',
+        `The Unknown AI backend keeps stopping (code ${code}, signal ${signal}). Details are in ${path.join(app.getPath('userData'), 'logs', 'crash.log')}.`,
       );
       isQuitting = true;
       app.quit();
@@ -244,7 +244,7 @@ function redact(text) {
   return String(text || '').replace(/AIza[0-9A-Za-z_-]{20,}/g, 'AIza…').replace(/(key|token|secret)=([^&\s]+)/gi, '$1=…');
 }
 
-/** Append to %APPDATA%/MYRAA/logs/crash.log (best-effort, never throws). */
+/** Append to %APPDATA%/Unknown AI/logs/crash.log (best-effort, never throws). */
 function logCrash(message) {
   try {
     const dir = path.join(app.getPath('userData'), 'logs');
@@ -403,7 +403,7 @@ function installCrashRecovery() {
 
 /**
  * Take one privacy-scoped display snapshot for the backend's vision turn.
- * MYRAA's own window is hidden only while the frame is acquired, then restored
+ * Unknown AI's own window is hidden only while the frame is acquired, then restored
  * to the exact visible/focused state it had before capture.
  */
 async function captureDisplayForBackend(requestedMaxDim) {
@@ -419,7 +419,7 @@ async function captureDisplayForBackend(requestedMaxDim) {
   const wasFocused = canRestore && mainWindow.isFocused();
   if (wasVisible) {
     mainWindow.hide();
-    // Give Windows DWM one frame to expose the application underneath MYRAA.
+    // Give Windows DWM one frame to expose the application underneath Unknown AI.
     await new Promise((resolve) => setTimeout(resolve, 140));
   }
 
@@ -488,10 +488,10 @@ function stopBackend() {
 function waitForBackend(timeoutMs) {
   const deadline = Date.now() + timeoutMs;
   return new Promise((resolve, reject) => {
-    // Only MYRAA's own answer counts: another app on the port must not be
-    // mistaken for a ready backend (its page would open in MYRAA's window).
+    // Only Unknown AI's own answer counts: another app on the port must not be
+    // mistaken for a ready backend (its page would open in Unknown AI's window).
     const tryOnce = () => {
-      askMyraa(2000, (ok) => {
+      askUnknownAi(2000, (ok) => {
         if (ok) resolve();
         else if (Date.now() > deadline) reject(new Error('Backend did not become ready in time.'));
         else setTimeout(tryOnce, 400);
@@ -532,7 +532,7 @@ function createMainWindow() {
     show: false, // revealed on ready-to-show to avoid a white flash
     backgroundColor: '#0a0a0f',
     autoHideMenuBar: true,
-    title: 'SPEED',
+    title: 'Unknown AI',
     icon: APP_ICON,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -586,11 +586,11 @@ function createMainWindow() {
   });
   mainWindow.webContents.once('did-finish-load', () => {
     if (mainWindow) startPhysicalInputSink(mainWindow);
-    if (mainWindow && process.env.MYRAA_SMOKE_BRIDGE_PROBE === '1') {
+    if (mainWindow && process.env.UNKNOWN_AI_SMOKE_BRIDGE_PROBE === '1') {
       const probePath = path.join(app.getPath('userData'), 'smoke-bridge.json');
       void mainWindow.webContents
         .executeJavaScript(
-          '(() => { const hasSync = typeof window.myraa?.syncVoiceSettings === "function"; if (hasSync) window.myraa.syncVoiceSettings({ wakePhrase: "Hey Friday", micDeviceId: "", sensitivity: 65, alwaysListen: true, wakeWordEnabled: true }); let webglRenderer = null; try { const c = document.createElement("canvas"); const gl = c.getContext("webgl2", { powerPreference: "high-performance" }) || c.getContext("webgl", { powerPreference: "high-performance" }); const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info"); webglRenderer = gl ? String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null; gl && gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch {} return { bridgeReady: Boolean(window.myraa && window.myraa.isDesktop), pickFileReady: typeof window.myraa?.pickFile === "function", captureReady: typeof window.myraa?.getDesktopCaptureSources === "function", voiceSyncReady: hasSync, uiMounted: Boolean(document.getElementById("root") && document.getElementById("root").childElementCount > 0), webglRenderer }; })()',
+          '(() => { const hasSync = typeof window.unknownAi?.syncVoiceSettings === "function"; if (hasSync) window.unknownAi.syncVoiceSettings({ wakePhrase: "Hey Friday", micDeviceId: "", sensitivity: 65, alwaysListen: true, wakeWordEnabled: true }); let webglRenderer = null; try { const c = document.createElement("canvas"); const gl = c.getContext("webgl2", { powerPreference: "high-performance" }) || c.getContext("webgl", { powerPreference: "high-performance" }); const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info"); webglRenderer = gl ? String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null; gl && gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch {} return { bridgeReady: Boolean(window.unknownAi && window.unknownAi.isDesktop), pickFileReady: typeof window.unknownAi?.pickFile === "function", captureReady: typeof window.unknownAi?.getDesktopCaptureSources === "function", voiceSyncReady: hasSync, uiMounted: Boolean(document.getElementById("root") && document.getElementById("root").childElementCount > 0), webglRenderer }; })()',
         )
         .then((res) => new Promise((resolve) => setTimeout(() => {
           const voiceSyncVerified = voiceSyncEvents >= 1 && lastVoiceSyncAt > 0 && Boolean(backgroundVoiceWorker && !backgroundVoiceWorker.isDestroyed());
@@ -628,7 +628,7 @@ function createMainWindow() {
     }
   });
 
-  // Grant capture only to MYRAA's own local renderer and provide the display
+  // Grant capture only to Unknown AI's own local renderer and provide the display
   // nearest the cursor (falling back to the primary display).
   try {
     const ses = session.defaultSession;
@@ -675,9 +675,9 @@ function createMainWindow() {
   // An opt-in packaged smoke test clicks the real SHARE SCREEN button and
   // confirms React reaches its SHARING state without a srcObject error. It is
   // completely inert during normal launches.
-  if (process.env.MYRAA_SCREEN_SHARE_SMOKE_TEST === '1') {
+  if (process.env.UNKNOWN_AI_SCREEN_SHARE_SMOKE_TEST === '1') {
     mainWindow.webContents.once('did-finish-load', async () => {
-      const smokePath = path.join(app.getPath('temp'), 'myraa-screen-share-smoke.json');
+      const smokePath = path.join(app.getPath('temp'), 'unknown-ai-screen-share-smoke.json');
       try {
         // Programmatic button clicks are never trusted capture gestures in a
         // packaged renderer. Exercise the button's exact media pipeline in a
@@ -841,7 +841,7 @@ function backendRequest(method, urlPath, body) {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'x-myraa-internal-token': LOCAL_API_TOKEN,
+        'x-unknown-ai-internal-token': LOCAL_API_TOKEN,
         ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}),
       },
     }, (res) => {
@@ -874,7 +874,7 @@ function applyShellSettings(settings) {
   if (!settings || typeof settings !== 'object') return;
   shellSettings = settings;
   companion?.applySettings(settings);
-  // Emergency stop shortcut (always available, even when MYRAA is hidden).
+  // Emergency stop shortcut (always available, even when Unknown AI is hidden).
   const accelerator = settings.autonomy?.emergencyShortcut || 'Control+Alt+Shift+S';
   if (accelerator !== registeredShortcut) {
     if (registeredShortcut) globalShortcut.unregister(registeredShortcut);
@@ -930,7 +930,7 @@ function updateTrayMenu() {
     ? '⏸ Voice Paused'
     : `State: ${currentVoiceState}`;
 
-  const trayName = (shellSettings && shellSettings.identity && shellSettings.identity.assistantName) || 'Speed';
+  const trayName = (shellSettings && shellSettings.identity && shellSettings.identity.assistantName) || 'Unknown AI';
   tray.setToolTip(`${trayName} — ${stateIndicator}`);
 
   let openAtLogin = false;
@@ -1026,7 +1026,7 @@ function updateTrayMenu() {
 function startShell() {
   try {
     tray = new Tray(nativeImage.createFromPath(APP_ICON).resize({ width: 16, height: 16 }));
-    tray.setToolTip('Speed');
+    tray.setToolTip('Unknown AI');
     tray.on('click', openMainWindow);
   } catch (error) {
     console.warn('[shell] tray unavailable:', error && error.message);
@@ -1053,7 +1053,7 @@ function startShell() {
     powerMonitor.on(event, () => sendToBackend({ type: 'power', event }));
   }
 
-  // Our own process ids, so perception never treats MYRAA's windows as the target.
+  // Our own process ids, so perception never treats Unknown AI's windows as the target.
   const sendPids = () => sendToBackend({ type: 'shell.pids', pids: ownPids() });
   sendPids();
   setInterval(sendPids, 15_000);
@@ -1099,7 +1099,7 @@ function startPhysicalInputSink(win) {
     pending = { mouse: 0, keyboard: false, last: at };
   };
   stopRawInput = win32.startRawInput(win, (input) => {
-    if (!input.physical) return; // SendInput from MYRAA's own automation
+    if (!input.physical) return; // SendInput from Unknown AI's own automation
     if (input.kind === 'mouse') pending.mouse += Math.hypot(input.dx, input.dy);
     else pending.keyboard = true;
     if (!flushTimer) flushTimer = setTimeout(flush, 120);
@@ -1118,7 +1118,7 @@ function handleRuntimeMessage(message) {
       companion?.handleCommand(String(message.command || ''));
       break;
     case 'runtime:notify':
-      if (Notification.isSupported()) new Notification({ title: String(message.title || 'Speed'), body: String(message.body || ''), icon: APP_ICON }).show();
+      if (Notification.isSupported()) new Notification({ title: String(message.title || 'Unknown AI'), body: String(message.body || ''), icon: APP_ICON }).show();
       break;
     case 'runtime:attention': {
       // A task waits for approval or an answer. The main window shows the
@@ -1126,7 +1126,7 @@ function handleRuntimeMessage(message) {
       if (mainWindow && mainWindow.isVisible() && mainWindow.isFocused()) break;
       mainWindow?.flashFrame(true);
       if (Notification.isSupported()) {
-        const notice = new Notification({ title: String(message.title || 'Speed'), body: String(message.body || ''), icon: APP_ICON });
+        const notice = new Notification({ title: String(message.title || 'Unknown AI'), body: String(message.body || ''), icon: APP_ICON });
         notice.on('click', () => openMainWindow());
         notice.show();
       }
@@ -1141,7 +1141,7 @@ function handleRuntimeMessage(message) {
 // Bootstrap sequence
 // ---------------------------------------------------------------------------
 async function bootstrap() {
-  app.setAppUserModelId('com.speed.desktop');
+  app.setAppUserModelId('com.unknownai.desktop');
   installCrashRecovery();
   createSplashWindow();
 
@@ -1155,7 +1155,7 @@ async function bootstrap() {
   } catch (err) {
     if (splashWindow) splashWindow.close();
     dialog.showErrorBox(
-      'Speed failed to start',
+      'Unknown AI failed to start',
       `${err instanceof Error ? err.message : String(err)}`,
     );
     app.quit();

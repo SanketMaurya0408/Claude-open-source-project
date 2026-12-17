@@ -12,7 +12,7 @@ import { classifyCommand, runCommand } from "../agent/shell";
 import { ModelRegistry } from "../models/registry";
 import type { ModelProvider, ProviderConfig } from "../models/types";
 import { PermissionEngine } from "../permissions/engine";
-import { MyraaRuntime } from "../runtime/myraaRuntime";
+import { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import { parseHtml } from "../agent/webFetch";
 import { ZipArchive } from "../character_import/zip";
 import { ToolRegistry } from "../cognition/toolRegistry";
@@ -101,8 +101,8 @@ test("parseSafeWebLaunchUrl enforces http/https protocols and rejects credential
 });
 
 test("POST /api/tasks/:id/approve-step mandates valid HMAC challenge and blocks replay", async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-sec-approve-"));
-  const runtime = new MyraaRuntime({
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-sec-approve-"));
+  const runtime = new UnknownAiRuntime({
     dataDir,
     callAgent: async () => ({ ok: true, result: {} }),
     getSecret: () => undefined,
@@ -227,7 +227,7 @@ async function getFreePort(): Promise<number> {
   });
 }
 
-test("Python desktop agent enforces MYRAA_INTERNAL_TOKEN on /execute, /observe, /tools, /shutdown and avoids shell=True", async (t) => {
+test("Python desktop agent enforces UNKNOWN_AI_INTERNAL_TOKEN on /execute, /observe, /tools, /shutdown and avoids shell=True", async (t) => {
   const venvPy = path.join(process.cwd(), "desktop_agent", ".venv", "Scripts", "python.exe");
   if (!fs.existsSync(venvPy)) {
     t.skip("desktop_agent/.venv Python not present");
@@ -248,7 +248,7 @@ test("Python desktop agent enforces MYRAA_INTERNAL_TOKEN on /execute, /observe, 
     ["-m", "uvicorn", "desktop_agent.main:app", "--host", "127.0.0.1", "--port", String(port)],
     {
       cwd: process.cwd(),
-      env: { ...process.env, MYRAA_INTERNAL_TOKEN: token },
+      env: { ...process.env, UNKNOWN_AI_INTERNAL_TOKEN: token },
       windowsHide: true,
       stdio: "ignore",
     },
@@ -290,7 +290,7 @@ test("Python desktop agent enforces MYRAA_INTERNAL_TOKEN on /execute, /observe, 
     );
     assert.equal((await fetch(`${base}/shutdown`, { method: "POST" })).status, 401);
 
-    const authHeaders = { "x-myraa-token": token };
+    const authHeaders = { "x-unknown-ai-token": token };
     const toolsRes = await fetch(`${base}/tools`, { headers: authHeaders });
     assert.equal(toolsRes.status, 200);
     const toolsJson = (await toolsRes.json()) as { count: number };
@@ -328,7 +328,7 @@ test("Electron windows configure sandbox, contextIsolation, senderFrame checks, 
 
   const serverSrc = fs.readFileSync(path.join(process.cwd(), "server.ts"), "utf8");
   assert.equal(/removeHeader\(["']Content-Security-Policy/i.test(serverSrc), false);
-  assert.match(serverSrc, /MYRAA_INTERNAL_TOKEN:\s*DESKTOP_AGENT_TOKEN/);
+  assert.match(serverSrc, /UNKNOWN_AI_INTERNAL_TOKEN:\s*DESKTOP_AGENT_TOKEN/);
   assert.match(serverSrc, /X-Content-Type-Options["']?\s*,\s*["']nosniff["']/);
   assert.match(serverSrc, /X-Frame-Options["']?\s*,\s*["']SAMEORIGIN["']/);
   assert.match(serverSrc, /Referrer-Policy["']?\s*,\s*["']no-referrer["']/);
@@ -349,7 +349,7 @@ test("classifyCommand inspects decoded PowerShell -EncodedCommand UTF-16LE paylo
 });
 
 test("ModelRegistry auto-discovers local Ollama models and prunes removed ones", async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-models-discovery-"));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-models-discovery-"));
   try {
     fs.mkdirSync(path.join(dataDir, "models"), { recursive: true });
     fs.writeFileSync(
@@ -545,7 +545,7 @@ test("validateNativeFallbackPath blocks schemes, UNC shares, and executables wit
 });
 
 test("ZipArchive rejects traversal, colon/ADS names, and header size spoofing", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-zip-sec-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-zip-sec-"));
   try {
     for (const badName of ["../escape.txt", "C:drive.txt", "texture.png:stream"]) {
       const zipPath = path.join(dir, "bad.zip");
@@ -611,7 +611,7 @@ test("ApprovalSecurityManager rejects non-finite expiry and purges stale active 
 });
 
 test("PermissionEngine enforces strict pathPrefix separator boundaries and valid decisions, and redactText scrubs HF/Groq/GitHub keys", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "speed-perm-boundary-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-perm-boundary-"));
   try {
     fs.mkdirSync(path.join(dir, "permissions"), { recursive: true });
     fs.writeFileSync(
@@ -658,7 +658,7 @@ test("PermissionEngine enforces strict pathPrefix separator boundaries and valid
       4,
     );
 
-    const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-perm-defaults-"));
+    const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-perm-defaults-"));
     try {
       const defaultsEngine = new PermissionEngine(freshDir, {});
       await defaultsEngine.initialize();
@@ -684,7 +684,7 @@ test("Gemini Live tools omit confirmPendingAction and MultiStepExecutor refuses 
   const { MultiStepPlanner } = await import("../agent/planner/multiStepPlanner");
   const { MultiStepExecutor } = await import("../agent/multiStepExecutor");
   const { TaskCheckpointStore } = await import("../agent/taskCheckpoint");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-exec-guard-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-exec-guard-"));
   try {
     const store = new TaskCheckpointStore(dir);
     await store.initialize();

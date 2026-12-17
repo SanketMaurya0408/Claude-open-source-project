@@ -89,7 +89,7 @@ export class SocialState {
     const s = this.state;
     const before = JSON.stringify([s.attention, s.emotion, Math.round(s.energy * 10)]);
     s.attention = s.conversation === "TASK_RUNNING" ? "task"
-      : s.conversation === "USER_SPEAKING" || s.conversation === "MYRAA_SPEAKING" ? "user"
+      : s.conversation === "USER_SPEAKING" || s.conversation === "UNKNOWN_AI_SPEAKING" ? "user"
         : s.conversation === "WATCHING_SCREEN" ? "screen"
           : s.presence === "ACTIVE" ? (s.curiosity > 0.55 ? "cursor" : "screen")
             : "none";

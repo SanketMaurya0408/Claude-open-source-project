@@ -45,7 +45,7 @@ export class CommandProcessor {
   private assistantName: string;
 
   constructor(deps: CommandProcessorDeps = {}) {
-    const defaultPort = (typeof process !== "undefined" && Number(process.env?.MYRAA_PORT)) || 3000;
+    const defaultPort = (typeof process !== "undefined" && Number(process.env?.UNKNOWN_AI_PORT)) || 3000;
     this.apiOrigin = deps.apiOrigin || (typeof window !== "undefined" ? window.location.origin : `http://127.0.0.1:${defaultPort}`);
     this.onTaskProgress = deps.onTaskProgress;
     this.speakFn = deps.speakFn;
@@ -98,7 +98,7 @@ export class CommandProcessor {
     // 1. Phase 3 & 4: Explicit Memory Instructions & Queries
     // "Remember that I prefer Chrome"
     const nameEsc = this.assistantName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const rememberRe = new RegExp(`^(?:(?:hey\\s+)?(?:friday|speed|${nameEsc})[,;\\s]+)?remember(?:\\s+that)?\\s+(.+)$`, "i");
+    const rememberRe = new RegExp(`^(?:(?:hey\\s+)?(?:friday|unknown\s+ai|${nameEsc})[,;\\s]+)?remember(?:\\s+that)?\\s+(.+)$`, "i");
     const rememberMatch = trimmed.match(rememberRe);
     if (rememberMatch) {
       let fact = rememberMatch[1].trim();
@@ -412,7 +412,7 @@ export class CommandProcessor {
         return {
           success: false,
           command: trimmed,
-          responseSpeech: `I couldn't reach the Speed task service right now, ${title}.`,
+          responseSpeech: `I couldn't reach the Unknown AI task service right now, ${title}.`,
           error: err?.message || "Task submission failed",
         };
       }
@@ -454,7 +454,7 @@ export class CommandProcessor {
       return {
         success: false,
         command: trimmed,
-        responseSpeech: `I couldn't reach the Speed task service right now, ${title}.`,
+        responseSpeech: `I couldn't reach the Unknown AI task service right now, ${title}.`,
         error: err?.message || "Task submission failed",
       };
     }

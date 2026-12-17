@@ -14,7 +14,7 @@ import { configFromProfile } from './fromProfile';
  * Public installers (npm run dist:public) ship without the bundled model:
  * its licence forbids redistribution. Each user imports their own character.
  */
-export const PUBLIC_BUILD = import.meta.env.VITE_MYRAA_PUBLIC === '1' || !evelynConfig.modelUrl;
+export const PUBLIC_BUILD = import.meta.env.VITE_UNKNOWN_AI_PUBLIC === '1' || !evelynConfig.modelUrl;
 
 export const CHARACTERS: Record<string, CharacterConfig> = PUBLIC_BUILD || !evelynConfig.modelUrl ? {} : {
   [evelynConfig.id]: evelynConfig,

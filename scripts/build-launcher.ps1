@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $compiler = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $source = Join-Path $projectRoot "electron\launcher.cs"
-$output = Join-Path $projectRoot "build\MYRAA-launcher.exe"
+$output = Join-Path $projectRoot "build\Unknown-AI-launcher.exe"
 $icon = Join-Path $projectRoot "build\icon.ico"
 
 if (-not (Test-Path -LiteralPath $compiler)) { throw "Windows C# compiler not found: $compiler" }

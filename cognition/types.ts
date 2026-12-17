@@ -71,8 +71,8 @@ export interface SituationSnapshot {
   currentTaskId: string | null;
   userActivity: "active" | "idle" | "away";
   userSpeaking: boolean;
-  myraaSpeaking: boolean;
-  myraaWasInterrupted: boolean;
+  unknownAiSpeaking: boolean;
+  unknownAiWasInterrupted: boolean;
   silenceStartedAt: string | null;
   silenceSeconds: number;
   openApplications: string[];
@@ -177,11 +177,11 @@ export interface ConversationThread {
   unresolvedPoints: string[];
   openQuestions: string[];
   lastUserStatement: string | null;
-  lastMyraaStatement: string | null;
+  lastUnknownAiStatement: string | null;
   interruptedThoughts: string[];
   possibleFollowups: string[];
   lastUserAt: number | null;
-  lastMyraaAt: number | null;
+  lastUnknownAiAt: number | null;
   activeUntil: number;
   autonomousTurnsSinceUser: number;
 }

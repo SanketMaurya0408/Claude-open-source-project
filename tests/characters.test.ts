@@ -134,7 +134,7 @@ const ARCHIVES = ["ZSHCchUKIw.zip", "xPIr9pYwoU.zip", "RoL6mVzkCH.zip", "1745385
   .filter((file) => fs.existsSync(file));
 
 test("imports every supplied archive with a full humanoid and physics", { skip: ARCHIVES.length === 0 ? "archives not present" : false, timeout: 300_000 }, async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-chars-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-chars-"));
   try {
     for (const archive of ARCHIVES) {
       const { profile } = await importCharacter({ source: archive, charactersRoot: root });

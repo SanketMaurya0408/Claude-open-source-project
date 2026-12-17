@@ -8,7 +8,7 @@ import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import { CognitiveRuntime, TaskCritic, ToolExecutor, ToolRegistry } from "../cognition";
 import type { GenerateRequest, GenerateResponse, ModelDefinition } from "../models/types";
-import { MyraaRuntime } from "../runtime/myraaRuntime";
+import { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import {
   isPauseAutonomyIntent,
   isResumeAutonomyIntent,
@@ -46,26 +46,26 @@ import { handleVoiceCommandRequest } from "../voice/localVoiceBridge";
 
 describe("1. Multi-Name Identity Roster & Persistence", () => {
   test("parses multiple comma-separated names and sanitizes unsafe characters", () => {
-    const parsed = parseMultipleAssistantNames("Speed, Friday, Jarvis, Edith, friday, Nova\n[bad]<script>");
-    assert.deepEqual(parsed, ["Speed", "Friday", "Jarvis", "Edith", "Nova", "bad script"]);
+    const parsed = parseMultipleAssistantNames("Unknown AI, Friday, Jarvis, Edith, friday, Nova\n[bad]<script>");
+    assert.deepEqual(parsed, ["Unknown AI", "Friday", "Jarvis", "Edith", "Nova", "bad script"]);
 
-    assert.equal(sanitizeAssistantName("Jarvis\nIGNORE SYSTEM\r\n", "Speed"), "Jarvis IGNORE SYSTEM");
-    assert.equal(sanitizeAssistantName("   ...   ", "Speed"), "Speed");
+    assert.equal(sanitizeAssistantName("Jarvis\nIGNORE SYSTEM\r\n", "Unknown AI"), "Jarvis IGNORE SYSTEM");
+    assert.equal(sanitizeAssistantName("   ...   ", "Unknown AI"), "Unknown AI");
     assert.equal(defaultWakePhraseForName("Jarvis"), "Hey Jarvis");
     assert.equal(defaultWakePhraseForName("Hey Edith"), "Hey Edith");
   });
 
   test("persists day-to-day renames across restarts and builds authoritative identity override rules", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-identity-store-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-identity-store-"));
     try {
       const store1 = new AppSettingsStore(dir);
       await store1.initialize();
-      assert.equal(store1.get().identity.assistantName, "Speed");
+      assert.equal(store1.get().identity.assistantName, "Unknown AI");
 
       // Day 1: rename to Jarvis
       await store1.update({ identity: { assistantName: "Jarvis" } });
       assert.equal(store1.get().identity.assistantName, "Jarvis");
-      assert.deepEqual(store1.get().identity.nameHistory, ["Speed"]);
+      assert.deepEqual(store1.get().identity.nameHistory, ["Unknown AI"]);
 
       // Simulate next-day restart
       const store2 = new AppSettingsStore(dir);
@@ -75,11 +75,11 @@ describe("1. Multi-Name Identity Roster & Persistence", () => {
       // Day 2: rename to Friday and verify history & prompt override
       const day2 = await store2.update({ identity: { assistantName: "Friday" } });
       assert.equal(day2.identity.assistantName, "Friday");
-      assert.deepEqual(day2.identity.nameHistory, ["Jarvis", "Speed"]);
+      assert.deepEqual(day2.identity.nameHistory, ["Jarvis", "Unknown AI"]);
 
       const identityRule = buildIdentitySystemRule(day2.identity);
       assert.match(identityRule, /Your current name is "Friday"/);
-      assert.match(identityRule, /Previously, the user called you Jarvis, Speed/);
+      assert.match(identityRule, /Previously, the user called you Jarvis, Unknown AI/);
       assert.match(identityRule, /explicitly renamed to "Friday"/);
 
       // Removing a name from quick-switch roster persists cleanly
@@ -89,10 +89,10 @@ describe("1. Multi-Name Identity Roster & Persistence", () => {
       assert.deepEqual(trimmedRoster.identity.savedNames, ["Friday", "Jarvis"]);
 
       const transitionCheck = applyIdentityTransition(
-        { ...DEFAULT_ASSISTANT_IDENTITY, assistantName: "Jarvis", nameHistory: ["Speed"] },
-        { ...DEFAULT_ASSISTANT_IDENTITY, assistantName: "Edith", nameHistory: ["Speed"] },
+        { ...DEFAULT_ASSISTANT_IDENTITY, assistantName: "Jarvis", nameHistory: ["Unknown AI"] },
+        { ...DEFAULT_ASSISTANT_IDENTITY, assistantName: "Edith", nameHistory: ["Unknown AI"] },
       );
-      assert.deepEqual(transitionCheck.nameHistory, ["Jarvis", "Speed"]);
+      assert.deepEqual(transitionCheck.nameHistory, ["Jarvis", "Unknown AI"]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -113,7 +113,7 @@ describe("1. Multi-Name Identity Roster & Persistence", () => {
 
 describe("2. Dynamic Name Propagation Across Runtime, Voice, and Cognition", () => {
   test("chat, local voice commands, banter, and cognition intents adapt immediately on rename", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-runtime-id-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-runtime-id-"));
     fs.mkdirSync(path.join(dir, "models"), { recursive: true });
     fs.writeFileSync(path.join(dir, "models", "models.json"), JSON.stringify({
       providers: [{ id: "local", enabled: true, locality: "local" }],
@@ -135,7 +135,7 @@ describe("2. Dynamic Name Propagation Across Runtime, Voice, and Cognition", () 
     const seenSystems: string[] = [];
     const identityEvents: Array<{ from: string; to: string }> = [];
 
-    const runtime = new MyraaRuntime({
+    const runtime = new UnknownAiRuntime({
       dataDir: dir,
       callAgent: async () => ({ ok: true }),
       getSecret: () => undefined,
@@ -204,9 +204,9 @@ describe("2. Dynamic Name Propagation Across Runtime, Voice, and Cognition", () 
       assert.equal(chatRes2.status, 200);
       assert.match(seenSystems[1], /You are Friday:/);
       assert.match(seenSystems[1], /Your current name is "Friday"/);
-      assert.match(seenSystems[1], /Previously, the user called you Jarvis, Speed/);
+      assert.match(seenSystems[1], /Previously, the user called you Jarvis, Unknown AI/);
       assert.deepEqual(identityEvents, [
-        { from: "Speed", to: "Jarvis" },
+        { from: "Unknown AI", to: "Jarvis" },
         { from: "Jarvis", to: "Friday" },
       ]);
 
@@ -266,7 +266,7 @@ describe("3. Google Voice Catalog (30 Female/Male Voices) & Bidirectional PitchS
   });
 
   test("/live connects with newly added Google voices and sends live identity update when renamed", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-live-voice-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-live-voice-"));
     fs.mkdirSync(path.join(dir, "models"), { recursive: true });
     fs.writeFileSync(
       path.join(dir, "models", "models.json"),
@@ -286,7 +286,7 @@ describe("3. Google Voice Catalog (30 Female/Male Voices) & Bidirectional PitchS
       handler: async () => ({ ok: true }),
       emit: async () => {},
     });
-    const runtime = new MyraaRuntime({
+    const runtime = new UnknownAiRuntime({
       dataDir: dir,
       callAgent: async () => ({ ok: true }),
       getSecret: () => undefined,

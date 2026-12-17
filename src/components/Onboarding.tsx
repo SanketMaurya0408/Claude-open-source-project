@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles, ShieldCheck, Brain, MonitorSmartphone, PartyPopper } from "lucide-react";
 import { api, type AppSettings, type AppSettingsPatch, type ModelCatalogue } from "../lib/appApi";
 import { listAllCharacters, type CharacterListing } from "../character/config/registry";
-import type { MyraaSettings } from "../lib/settingsStore";
+import type { UnknownAiSettings } from "../lib/settingsStore";
 import { PermissionRows, usePermissions } from "./SettingsPanel";
 
 type Step = "welcome" | "character" | "ai" | "safety" | "presence" | "done";
@@ -17,8 +17,8 @@ const STEPS: Step[] = ["welcome", "character", "ai", "safety", "presence", "done
 interface OnboardingProps {
   appSettings: AppSettings;
   onAppSettingsChange: (patch: AppSettingsPatch) => void;
-  settings: MyraaSettings;
-  onChange: (patch: Partial<MyraaSettings>) => void;
+  settings: UnknownAiSettings;
+  onChange: (patch: Partial<UnknownAiSettings>) => void;
   onActiveCharacterChange: (id: string) => void;
   onFinish: () => void;
 }
@@ -86,7 +86,7 @@ function AiStep() {
       ? `${availableModels.length} model${availableModels.length === 1 ? "" : "s"} confirmed across ${providerNames || "configured providers"}${localReady ? " (includes offline local)" : ""}.`
       : readyProviders.length > 0
         ? checkErrors.length > 0
-          ? `Couldn't reach ${checkErrors.map((p) => p.displayName).join(", ")} yet (${checkErrors[0].verificationError}). Speed will retry automatically.`
+          ? `Couldn't reach ${checkErrors.map((p) => p.displayName).join(", ")} yet (${checkErrors[0].verificationError}). Unknown AI will retry automatically.`
           : `Ready with ${providerNames}. Availability checks run in the background.`
         : "No AI provider checked yet. Add a key in Settings or start local Ollama for offline mode.";
   return (
@@ -100,7 +100,7 @@ function AiStep() {
         You can change models anytime from the brain button in the top bar.
       </p>
       {geminiOnly && (
-        <p className="text-xs leading-relaxed text-amber-200/80">Tip: adding a Groq, NVIDIA NIM, or local Ollama model gives Speed extra quota and offline fallback.</p>
+        <p className="text-xs leading-relaxed text-amber-200/80">Tip: adding a Groq, NVIDIA NIM, or local Ollama model gives Unknown AI extra quota and offline fallback.</p>
       )}
     </div>
   );
@@ -111,7 +111,7 @@ function SafetyStep() {
   return (
     <div className="space-y-3">
       <p className="text-xs leading-relaxed text-slate-400">
-        Speed can use your mouse, keyboard, apps and files. You decide what she does freely and what needs your OK. Installs, purchases, account changes and shutting down always ask.
+        Unknown AI can use your mouse, keyboard, apps and files. You decide what she does freely and what needs your OK. Installs, purchases, account changes and shutting down always ask.
       </p>
       <div className="max-h-64 divide-y divide-white/5 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.03]">
         {view ? <PermissionRows view={view} capabilities={["CONTROL_INPUT", "WRITE_FILE", "DELETE_FILE", "SEND_MESSAGE", "RUN_COMMAND", "SCREEN_CAPTURE"]} onSet={set} />
@@ -123,7 +123,7 @@ function SafetyStep() {
 
 export function Onboarding({ appSettings, onAppSettingsChange, settings, onChange, onActiveCharacterChange, onFinish }: OnboardingProps) {
   const [step, setStep] = useState<Step>("welcome");
-  const assistantName = appSettings.identity?.assistantName || "Speed";
+  const assistantName = appSettings.identity?.assistantName || "Unknown AI";
   const index = STEPS.indexOf(step);
   const next = () => setStep(STEPS[Math.min(STEPS.length - 1, index + 1)]);
   const back = () => setStep(STEPS[Math.max(0, index - 1)]);

@@ -4,7 +4,7 @@
 declare const __APP_VERSION__: string;
 
 interface Window {
-  myraa?: {
+  unknownAi?: {
     isDesktop?: boolean;
     pickCharacterSource?: () => Promise<string | null>;
     pickFile?: (kind: "whisper-cli" | "whisper-model") => Promise<string | null>;

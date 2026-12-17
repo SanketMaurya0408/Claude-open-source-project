@@ -28,11 +28,11 @@ import {
   Filter,
 } from "lucide-react";
 import type { Memory, MemoryCategory } from "../../lib/memoryTypes";
-import type { MyraaSettings } from "../../lib/settingsStore";
+import type { UnknownAiSettings } from "../../lib/settingsStore";
 
 interface MemorySectionProps {
-  settings: MyraaSettings;
-  onChange: (patch: Partial<MyraaSettings>) => void;
+  settings: UnknownAiSettings;
+  onChange: (patch: Partial<UnknownAiSettings>) => void;
   themeColor?: string;
 }
 
@@ -295,7 +295,7 @@ export function MemorySection({ settings, onChange }: MemorySectionProps) {
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
           <h4 className="text-xs font-semibold text-amber-300">Add New Memory Record</h4>
           <textarea
-            placeholder="e.g. User prefers Chrome as default browser, or user's project is Speed."
+            placeholder="e.g. User prefers Chrome as default browser, or user's project is Unknown AI."
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             className="w-full rounded-lg border border-white/10 bg-black/60 p-2.5 text-xs text-white placeholder-white/30 outline-none focus:border-amber-400/50 resize-none h-18"

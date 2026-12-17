@@ -1,17 +1,17 @@
 import type { AppSettings, AppSettingsPatch } from "../../lib/appApi";
-import type { MyraaSettings } from "../../lib/settingsStore";
+import type { UnknownAiSettings } from "../../lib/settingsStore";
 import { Choice, Group, Note, Row, ToggleRow } from "./SettingsUi";
 
 export function PersonalitySection({
   app,
   patch,
   onLocalChange,
-  assistantName = "Speed",
+  assistantName = "Unknown AI",
 }: {
   app: AppSettings;
   patch: (p: AppSettingsPatch) => void;
-  settings: MyraaSettings;
-  onLocalChange: (patch: Partial<MyraaSettings>) => void;
+  settings: UnknownAiSettings;
+  onLocalChange: (patch: Partial<UnknownAiSettings>) => void;
   assistantName?: string;
 }) {
   const personality = app.personality || {

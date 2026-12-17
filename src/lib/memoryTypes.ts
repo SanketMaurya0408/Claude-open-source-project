@@ -12,7 +12,7 @@ export type MemoryCategory =
   | "user_profile"                // User Profile (name, nickname, profession, background)
   | "communication_preference"   // Communication Preferences (style, language, formality)
   | "frequently_used_apps"       // Frequently Used Applications (Chrome, VS Code, Steam)
-  | "important_projects"         // Important Projects (Speed, Friday, repos, tech stacks)
+  | "important_projects"         // Important Projects (Unknown AI, Friday, repos, tech stacks)
   | "technical_preference"       // Technical Preferences (OS, package managers, tools)
   | "conversation_fact"          // Important Conversation Facts (notable discussions, dates)
   | "task_outcome"               // Previous Task Outcomes (completed tasks, failures, tools)

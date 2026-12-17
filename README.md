@@ -1,4 +1,4 @@
-# Unknown AI (Speed 2.1.0) — Desktop Companion & Developer Guide
+# Unknown AI (2.1.0) — Desktop Companion & Developer Guide
 
 **Unknown AI**  is a local-first Windows desktop AI assistant and 3D companion combining a **Stark Arc Reactor HUD** & **3D MMD/PMX character stage**, an **interactive always-on-top desktop mini companion**, **multi-provider AI routing** (Local Ollama, Google Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, Anthropic), **sentence-streamed offline voice & SSE typed chat** (`LocalVoiceBridge` + persistent Windows SAPI worker + optional `whisper-cli` + privacy-filtered on-demand screen vision), and a **permission-checked Python desktop agent** (89 Windows tools).
 
@@ -18,7 +18,7 @@
 
 ### 2. Download & Install Dependencies
 
-1. On GitHub, click **Code → Download ZIP** (or `git clone`), then extract the ZIP (e.g. `Claude-open-source-project-main`).
+1. On GitHub, click **Code → Download ZIP** (or `git clone`), then extract the ZIP (e.g. `Unknown-AI-main`).
 2. Open **VS Code** → **File → Open Folder…** → select the extracted project folder.
 3. Open the VS Code terminal (**`Ctrl + ~`** or **Terminal → New Terminal**).
    - *Tip (Windows PowerShell):* If `npm` fails with a script execution policy error, switch the terminal profile to **Command Prompt (`cmd`)** or run:
@@ -73,7 +73,7 @@ After `npm run build` finishes, you can double-click `Run-Unknown-AI.bat` (with 
 
 ### 4. First-Run Setup
 
-1. **AI Provider / Key:** No API keys are shipped in this repository. First-run onboarding prompts you to enter an API key (Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, or Anthropic) or unlock offline with **Ollama**. Secrets are stored encrypted per Windows user via DPAPI under `%APPDATA%\Speed`.
+1. **AI Provider / Key:** No API keys are shipped in this repository. First-run onboarding prompts you to enter an API key (Gemini, Groq, NVIDIA NIM, Hugging Face, OpenAI, or Anthropic) or unlock offline with **Ollama**. Secrets are stored encrypted per Windows user via DPAPI under `%APPDATA%\Unknown AI`.
 2. **3D Character Model:** Third-party `.pmx` models are not bundled on GitHub. In onboarding or **Character Studio**, click **Import my character** and choose any `.pmx`, `.zip`, or character folder you have on your PC.
 
 ---
@@ -81,7 +81,7 @@ After `npm run build` finishes, you can double-click `Run-Unknown-AI.bat` (with 
 ## What Is Excluded by Design
 
 - **No bundled API keys.** Users supply their own provider keys or run offline with **Ollama**.
-- **No third-party MMD models in source/public builds (`dist:public`).** Models imported locally stay private inside `%APPDATA%\Speed\characters`.
+- **No third-party MMD models in source/public builds (`dist:public`).** Models imported locally stay private inside `%APPDATA%\Unknown AI\characters`.
 - **No external Whisper weights bundled.** Windows SAPI synthesis/dictation works out of the box; optional local `whisper-cli.exe` and GGML `.bin` models can be configured in **Settings → Voice**.
 
 ---
@@ -94,7 +94,7 @@ After `npm run build` finishes, you can double-click `Run-Unknown-AI.bat` (with 
 | `npm test` | `lint`, core/security/voice unit & integration tests (`test:agent`), `test:characters`, `test:python` |
 | `npm run test:all` | Full regression suite across `tests/`, `cognition/tests/`, and `api_hub/tests/` |
 | `npm run test:smoke` | Launches Electron + Chromium preload bridge + Node backend + FastAPI desktop agent + SAPI loopback probe |
-| `node scripts/smoke-stack.mjs --packaged` | Launches built `release/win-unpacked/Speed.exe` against an isolated `--user-data-dir` |
+| `node scripts/smoke-stack.mjs --packaged` | Launches built `release/win-unpacked/Unknown AI.exe` against an isolated `--user-data-dir` |
 
 ---
 
@@ -105,7 +105,7 @@ After `npm run build` finishes, you can double-click `Run-Unknown-AI.bat` (with 
    desktop_agent\.venv\Scripts\python.exe -m pip install pyinstaller
    desktop_agent\.venv\Scripts\python.exe -m PyInstaller --noconfirm desktop_agent.spec --distpath agent_dist
    ```
-2. Build installers (`release/Speed-Setup-2.1.0.exe`, `release/Speed-Portable-2.1.0.exe`, `release/SHA256SUMS.txt`):
+2. Build installers (`release/Unknown-AI-Setup-2.1.0.exe`, `release/Unknown-AI-Portable-2.1.0.exe`, `release/SHA256SUMS.txt`):
    ```powershell
    npm run dist
    ```

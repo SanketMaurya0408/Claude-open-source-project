@@ -1,6 +1,6 @@
 """Cheap visual perception primitives and window/monitor geometry.
 
-screenFingerprint  coarse luminance grid of a region; MYRAA diffs these to
+screenFingerprint  coarse luminance grid of a region; Unknown AI diffs these to
                    decide whether anything changed before spending a model call.
 captureForVision   occlusion-free capture of one window (PrintWindow with
                    full-content rendering) or of a screen region, downscaled

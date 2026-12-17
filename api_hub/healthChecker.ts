@@ -36,7 +36,7 @@ export async function checkProviderDocumentation(
       {
         method: "HEAD",
         signal: controller.signal,
-        headers: { "user-agent": "MYRAA-ApiHub/1.0" },
+        headers: { "user-agent": "UnknownAI-ApiHub/1.0" },
       },
       { label: "Documentation endpoint" },
     );

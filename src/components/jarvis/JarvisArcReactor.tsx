@@ -78,7 +78,7 @@ export const JarvisArcReactor: React.FC<JarvisArcReactorProps> = ({
   }>({
     appName: "Desktop",
     windowTitle: "Ready",
-    projectName: "MYRAA-source-1.5.2",
+    projectName: "Unknown-AI-source-1.5.2",
     gitBranch: "main",
     captureStatus: "idle",
     privacyMode: true,
@@ -817,7 +817,7 @@ export const JarvisArcReactor: React.FC<JarvisArcReactorProps> = ({
       {/* 5. Bottom-Right Subsystem Link */}
       <div className="hidden md:flex absolute bottom-6 right-6 z-20 flex-col items-end gap-1 text-[9px] tracking-wider text-slate-400 font-mono">
         <div className="flex items-center gap-2 text-amber-400/90 font-bold uppercase drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]">
-          <span>AI PROTOCOL // SPEED</span>
+          <span>AI PROTOCOL // UNKNOWN AI</span>
           <Zap size={13} className="text-amber-400 animate-pulse" />
         </div>
         <div className="flex items-center gap-1.5 text-slate-300 text-[8px]">
@@ -868,7 +868,7 @@ export const JarvisArcReactor: React.FC<JarvisArcReactorProps> = ({
       {showImportPrompt && (
         <div className="absolute top-20 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-black/60 backdrop-blur-md text-[10px] text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)]">
           <Sparkles size={12} className="text-amber-400 animate-pulse" />
-          <span>Speed Neural Matrix Active</span>
+          <span>Unknown AI Neural Matrix Active</span>
           <button
             type="button"
             onClick={onImportClick}

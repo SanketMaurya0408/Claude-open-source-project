@@ -15,7 +15,7 @@ class CodingToolsTests(unittest.TestCase):
     def test_detect_python_skips_frozen_agent_and_windowsapps_alias(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            fake_agent = root / "myraa-agent.exe"
+            fake_agent = root / "unknown-ai-agent.exe"
             fake_agent.write_bytes(b"frozen")
             winapps_dir = root / "Microsoft" / "WindowsApps"
             winapps_dir.mkdir(parents=True)
@@ -37,7 +37,7 @@ class CodingToolsTests(unittest.TestCase):
                  patch.dict(os.environ, {}, clear=False), \
                  patch.object(tools_coding, "_venv_python_candidates", return_value=[]), \
                  patch.object(tools_coding.shutil, "which", side_effect=fake_which):
-                os.environ.pop("MYRAA_PYTHON_EXECUTABLE", None)
+                os.environ.pop("UNKNOWN_AI_PYTHON_EXECUTABLE", None)
                 self.assertIsNone(tools_coding._is_usable_python(fake_agent))
                 self.assertIsNone(tools_coding._is_usable_python(winapps_shim))
                 detected = tools_coding._detect_python()
@@ -45,7 +45,7 @@ class CodingToolsTests(unittest.TestCase):
 
     def test_detect_python_raises_when_only_frozen_binary_exists(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            fake_agent = Path(tmp) / "myraa-agent.exe"
+            fake_agent = Path(tmp) / "unknown-ai-agent.exe"
             fake_agent.write_bytes(b"frozen")
             with patch.object(sys, "frozen", True, create=True), \
                  patch.object(sys, "executable", str(fake_agent)), \
@@ -53,7 +53,7 @@ class CodingToolsTests(unittest.TestCase):
                  patch.object(tools_coding, "_venv_python_candidates", return_value=[]), \
                  patch.object(tools_coding.shutil, "which", return_value=None), \
                  patch.object(tools_coding, "_iter_windows_python_installs", return_value=[]):
-                os.environ.pop("MYRAA_PYTHON_EXECUTABLE", None)
+                os.environ.pop("UNKNOWN_AI_PYTHON_EXECUTABLE", None)
                 with self.assertRaises(ToolError):
                     tools_coding._detect_python()
 

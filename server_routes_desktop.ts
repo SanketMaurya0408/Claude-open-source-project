@@ -473,7 +473,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
   });
 
   // Legacy embedded browser HTML proxy disabled to prevent cross-site remote HTML
-  // from running under Speed's local origin; external pages open in default browser.
+  // from running under Unknown AI's local origin; external pages open in default browser.
   app.get("/api/web-proxy", (_req, res) => {
     res.status(410).json({
       ok: false,

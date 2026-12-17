@@ -23,7 +23,7 @@ function payload(overrides: Record<string, unknown> = {}) {
 
 test("detects explicit typed and spoken screen requests", () => {
   const requests = [
-    "MYRAA, what can you see on my screen?",
+    "Unknown AI, what can you see on my screen?",
     "Can you see this?",
     "What's this?",
     "Read this.",

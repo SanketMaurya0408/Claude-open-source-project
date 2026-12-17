@@ -1,7 +1,7 @@
 /**
  * First-run non-secret provider preset for packaged & Electron launches.
  *
- * Ensures clean Windows installations without a workspace `.myraa-data` folder
+ * Ensures clean Windows installations without a workspace `.unknown-ai-data` folder
  * still expose Local (Ollama), Groq, NVIDIA NIM, and Hugging Face alongside
  * Google Gemini. Never overwrites existing user `models.json` / `selection.json`.
  */

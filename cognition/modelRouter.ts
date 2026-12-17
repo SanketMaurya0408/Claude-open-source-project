@@ -120,12 +120,12 @@ export function loadModelRoutes(env: NodeJS.ProcessEnv = process.env): Record<Mo
   const split = (value: string | undefined, fallback: string) =>
     (value || fallback).split(",").map((item) => item.trim()).filter(Boolean);
   return {
-    fast: split(env.MYRAA_FAST_MODEL, "gemini-3.5-flash"),
-    reasoning: split(env.MYRAA_REASONING_MODEL, "gemini-3.5-flash"),
-    coding: split(env.MYRAA_CODE_MODEL, "gemini-3.5-flash"),
-    vision: split(env.MYRAA_VISION_MODEL, "gemini-3.1-flash-live-preview"),
-    research: split(env.MYRAA_RESEARCH_MODEL, "gemini-3.5-flash"),
-    embedding: split(env.MYRAA_EMBEDDING_MODEL, "gemini-embedding-001"),
-    speech: split(env.MYRAA_SPEECH_MODEL, "gemini-3.1-flash-live-preview"),
+    fast: split(env.UNKNOWN_AI_FAST_MODEL, "gemini-3.5-flash"),
+    reasoning: split(env.UNKNOWN_AI_REASONING_MODEL, "gemini-3.5-flash"),
+    coding: split(env.UNKNOWN_AI_CODE_MODEL, "gemini-3.5-flash"),
+    vision: split(env.UNKNOWN_AI_VISION_MODEL, "gemini-3.1-flash-live-preview"),
+    research: split(env.UNKNOWN_AI_RESEARCH_MODEL, "gemini-3.5-flash"),
+    embedding: split(env.UNKNOWN_AI_EMBEDDING_MODEL, "gemini-embedding-001"),
+    speech: split(env.UNKNOWN_AI_SPEECH_MODEL, "gemini-3.1-flash-live-preview"),
   };
 }

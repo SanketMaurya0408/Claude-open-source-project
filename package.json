@@ -1,8 +1,8 @@
 {
-  "name": "speed",
-  "productName": "SPEED",
-  "description": "SPEED — a private 3D AI desktop companion powered by each user's own Gemini API key.",
-  "author": "SPEED",
+  "name": "unknown-ai",
+  "productName": "Unknown AI",
+  "description": "Unknown AI — a private 3D AI desktop companion powered by each user's own Gemini API key.",
+  "author": "Unknown AI",
   "private": true,
   "version": "2.1.0",
   "type": "module",

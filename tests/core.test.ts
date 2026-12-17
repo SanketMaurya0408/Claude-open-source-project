@@ -15,7 +15,7 @@ import { SecretStore } from "../secrets/secretStore";
 import { computeHiDpiCanvasMetrics } from "../src/components/jarvis/canvasMetrics";
 
 function tempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "myraa-core-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-core-"));
 }
 
 test("cancellation propagates to every descendant and aborts signals", async () => {
@@ -82,12 +82,12 @@ test("scheduler revokes everything owned by a stopped task", async () => {
   assert.equal(scheduler.status().length, 0);
 });
 
-test("input arbiter separates physical input from MYRAA's synthetic input", async () => {
+test("input arbiter separates physical input from Unknown AI's synthetic input", async () => {
   let now = 100_000;
   const arbiter = new InputArbiter(() => now);
   // Fallback mode: the OS idle timer reports input 200ms ago...
   arbiter.setOsIdleProbe(async () => 200);
-  // ...which was MYRAA's own click.
+  // ...which was Unknown AI's own click.
   arbiter.markSynthetic(now - 400, now - 150);
   assert.equal((await arbiter.userActivity()).active, false);
   // Raw-input mode: deliberate pointer travel is strong activity.
@@ -133,7 +133,7 @@ test("permission engine applies defaults, locks risky capabilities and scopes me
 });
 
 test("legacy permission flags migrate to capability denials", () => {
-  const policy = migrateFromLegacyEnv({ MYRAA_PERMISSION_DESKTOP_CONTROL: "false", MYRAA_PERMISSION_CODE_EXECUTION: "off" });
+  const policy = migrateFromLegacyEnv({ UNKNOWN_AI_PERMISSION_DESKTOP_CONTROL: "false", UNKNOWN_AI_PERMISSION_CODE_EXECUTION: "off" });
   assert.equal(policy.capabilities.CONTROL_INPUT.decision, "deny");
   assert.equal(policy.capabilities.RUN_COMMAND.decision, "deny");
   assert.equal(policy.capabilities.READ_FILE.decision, "allow");

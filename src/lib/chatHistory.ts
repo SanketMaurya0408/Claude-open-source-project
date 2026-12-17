@@ -1,7 +1,7 @@
 /**
- * Pure persistence and Markdown export helpers for Speed's typed chat transcript.
+ * Pure persistence and Markdown export helpers for Unknown AI's typed chat transcript.
  */
-export const CHAT_HISTORY_STORAGE_KEY = "speed.chatHistory.v1";
+export const CHAT_HISTORY_STORAGE_KEY = "unknown-ai.chatHistory.v1";
 export const MAX_STORED_CHAT_ENTRIES = 30;
 
 export interface ChatEntry {
@@ -70,8 +70,8 @@ export function persistChatHistory(
 /**
  * Formats conversation turns into clean Markdown for user export.
  */
-export function formatChatTranscriptMarkdown(entries: ChatEntry[], assistantName = "Speed"): string {
-  const safeName = assistantName.trim() || "Speed";
+export function formatChatTranscriptMarkdown(entries: ChatEntry[], assistantName = "Unknown AI"): string {
+  const safeName = assistantName.trim() || "Unknown AI";
   const lines: string[] = [
     `# ${safeName} Conversation Transcript`,
     "",

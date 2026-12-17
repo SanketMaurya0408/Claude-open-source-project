@@ -4,7 +4,7 @@ import type { WebSocketServer } from "ws";
 import { GoogleGenAI, Modality, type LiveServerMessage } from "@google/genai";
 import type { CognitiveRuntime, TaskCritic, ToolExecutor, ToolRegistry } from "./cognition";
 import { SpeechOrchestrator } from "./cognition";
-import type { MyraaRuntime } from "./runtime/myraaRuntime";
+import type { UnknownAiRuntime } from "./runtime/unknownAiRuntime";
 import { buildOnboardingConfig } from "./runtime/onboarding";
 import {
   buildInitiativePrompt,
@@ -30,7 +30,7 @@ import { DEFAULT_PERSONALITY_SETTINGS } from "./src/lib/voice/personalityConfig"
 import { attachLocalVoiceSession, selectLiveVoiceBackend } from "./voice/localVoiceBridge";
 
 export interface LiveSessionDeps {
-  runtime: MyraaRuntime;
+  runtime: UnknownAiRuntime;
   cognition: CognitiveRuntime;
   toolRegistry: ToolRegistry;
   toolExecutor: ToolExecutor;
@@ -92,7 +92,7 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
     let pendingUserCognitionText = "";
     let voiceScreenIntentText = "";
     let voiceScreenVisionTriggered = false;
-    let myraaSpeechObserved = false;
+    let unknownAiSpeechObserved = false;
     let lastScreenObservationAt = 0;
     let lastVisualInitiativeAt = 0;
     let watchingScreenTimer: NodeJS.Timeout | null = null;
@@ -100,7 +100,7 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
     const speechOrchestrator = new SpeechOrchestrator();
     // Presence is owned by the runtime's ConversationPresenceEngine. Silence
     // alone never schedules speech any more (the old 10-15 s presence timer
-    // was removed because it made MYRAA talk whenever the user paused).
+    // was removed because it made Unknown AI talk whenever the user paused).
     const markUserPresenceActivity = () => {
       runtime.presence.recordVoice();
     };
@@ -180,8 +180,8 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
       const initialSettings = runtime.settings.get();
       const initialName = sanitizeAssistantName(initialSettings.identity?.assistantName, DEFAULT_ASSISTANT_NAME);
       const relevantStructuredMemories = await cognition.memories.retrieve({
-        text: `${initialName} assistant identity Speed current project user preferences corrections active goals`,
-        projectId: path.basename(process.env.MYRAA_APP_ROOT || process.cwd()),
+        text: `${initialName} assistant identity Unknown AI current project user preferences corrections active goals`,
+        projectId: path.basename(process.env.UNKNOWN_AI_APP_ROOT || process.cwd()),
         limit: 16,
         minConfidence: 0.35,
       });
@@ -319,11 +319,11 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
             // Audio Stream Chunk (model response audio play, 24kHz raw PCM)
             const audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
             if (audio) {
-              if (!myraaSpeechObserved) {
-                runtime.onMyraaSpeech(true);
-                myraaSpeechObserved = true;
+              if (!unknownAiSpeechObserved) {
+                runtime.onUnknownAiSpeech(true);
+                unknownAiSpeechObserved = true;
                 void processCognitiveEvent({
-                  type: "conversation.myraa_started_speaking",
+                  type: "conversation.unknown_ai_started_speaking",
                   source: "conversation",
                   importance: 0.42,
                   correlationId: connectionId,
@@ -335,16 +335,16 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
             
             // Interruption flag
             if (message.serverContent?.interrupted) {
-              console.log("[Myraa Interrupted!]");
+              console.log("[Unknown AI Interrupted!]");
               clientWs.send(JSON.stringify({ type: "interrupted" }));
-              myraaSpeechObserved = false;
-              runtime.onMyraaSpeech(false, currentModelResponseText.slice(-400));
+              unknownAiSpeechObserved = false;
+              runtime.onUnknownAiSpeech(false, currentModelResponseText.slice(-400));
               const interruptedSpeech = speechOrchestrator.onInterrupted();
               if (interruptedSpeech?.source === "conversation_continuation" || interruptedSpeech?.source === "casual_initiative") {
                 cognition.markAutonomousSpeechInterrupted(currentModelResponseText.slice(-800));
               }
               void processCognitiveEvent({
-                type: "conversation.user_interrupted_myraa",
+                type: "conversation.user_interrupted_unknown_ai",
                 source: "conversation",
                 importance: 0.78,
                 correlationId: connectionId,
@@ -358,10 +358,10 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
             // Turn Complete
             if (message.serverContent?.turnComplete) {
               clientWs.send(JSON.stringify({ type: "turnComplete" }));
-              myraaSpeechObserved = false;
+              unknownAiSpeechObserved = false;
               const completedSpeech = speechOrchestrator.onTurnComplete();
               const completedResponseText = currentModelResponseText.trim();
-              runtime.onMyraaSpeech(false, completedResponseText);
+              runtime.onUnknownAiSpeech(false, completedResponseText);
               if (completedResponseText) {
                 dialogueHistory.push({ role: "model", text: completedResponseText });
                 currentModelResponseText = "";
@@ -682,7 +682,7 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
       cognition.setSpeechAvailable(true);
 
       // Task updates and rare, policy-approved remarks are voiced through the
-      // speech orchestrator so they never cut across MYRAA's own sentence.
+      // speech orchestrator so they never cut across Unknown AI's own sentence.
       detachLiveHook = runtime.attachLive({
         id: connectionId,
         say: (prompt) => {
@@ -746,7 +746,7 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
             const allowed = new Set([
               "user_started_speaking",
               "user_stopped_speaking",
-              "user_interrupted_myraa",
+              "user_interrupted_unknown_ai",
             ]);
             if (allowed.has(msg.event)) {
               if (msg.event === "user_started_speaking") {
@@ -758,13 +758,13 @@ export function attachGeminiLiveHandler(wss: WebSocketServer, deps: LiveSessionD
               } else if (msg.event === "user_stopped_speaking") {
                 runtime.onUserSpeech("stop");
                 speechOrchestrator.onUserSpeechStopped();
-              } else if (msg.event === "user_interrupted_myraa") {
-                runtime.onMyraaSpeech(false);
+              } else if (msg.event === "user_interrupted_unknown_ai") {
+                runtime.onUnknownAiSpeech(false);
               }
               void processCognitiveEvent({
                 type: `conversation.${msg.event}`,
                 source: "conversation",
-                importance: msg.event === "user_interrupted_myraa" ? 0.78 : 0.4,
+                importance: msg.event === "user_interrupted_unknown_ai" ? 0.78 : 0.4,
                 correlationId: connectionId,
                 metadata: { connectionId, rms: msg.rms },
               });

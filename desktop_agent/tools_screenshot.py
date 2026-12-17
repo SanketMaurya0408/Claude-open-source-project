@@ -5,7 +5,7 @@ Screenshot & screen-reading: capture, save, OCR, and read on-screen text.
   saveScreenshot    -> capture & write to a file under the Screenshots folder
   analyzeScreenshot-> capture, run OCR (pytesseract), return extracted text
   readScreen        -> OCR the active window region + name the active window
-  viewScreen        -> explicit MYRAA screen-vision: capture the active display,
+  viewScreen        -> explicit Unknown AI screen-vision: capture the active display,
                        return an optimized JPEG + dimensions + active window
                        title. A temp copy is created only when requested.
 
@@ -28,14 +28,14 @@ from typing import Any, Dict, Optional
 
 from .registry import ToolError, register
 
-log = logging.getLogger("myraa.screenshot")
+log = logging.getLogger("unknown_ai.screenshot")
 
-SCREENSHOTS_DIR = Path(os.path.expanduser("~")) / "Pictures" / "MyraaScreenshots"
+SCREENSHOTS_DIR = Path(os.path.expanduser("~")) / "Pictures" / "UnknownAIScreenshots"
 
 # Dedicated folder under the OS temp dir used by viewScreen for short-lived
 # frame copies. Keeps capture out of the source tree / user Pictures, and
 # isolates cleanup so we never delete unrelated files.
-VIEWSCREEN_TEMP_DIR = Path(tempfile.gettempdir()) / "myraa-screen-vision"
+VIEWSCREEN_TEMP_DIR = Path(tempfile.gettempdir()) / "unknown-ai-screen-vision"
 VIEWSCREEN_TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
 # Maximum age of a temp viewScreen file before it is reaped (seconds).
@@ -63,7 +63,7 @@ def _capture_region_gdi(bbox):
     """Capture a physical Windows rectangle through GDI.
 
     Pillow's ``ImageGrab`` can fail after PyInstaller freezing even though it
-    works from source. GDI uses the pywin32 modules already shipped for MYRAA's
+    works from source. GDI uses the pywin32 modules already shipped for Unknown AI's
     desktop controls and behaves identically in source and frozen runtimes.
     """
     from PIL import Image
@@ -157,17 +157,17 @@ def _foreground_monitor_bbox(hwnd=None):
         return None
 
 
-def _is_myraa_window(title: str) -> bool:
-    """Match only Speed/MYRAA's own packaged window, not arbitrary browser pages."""
+def _is_unknown_ai_window(title: str) -> bool:
+    """Match only Unknown AI's own packaged window, not arbitrary browser pages."""
     t = title.strip().casefold()
-    return t in ("speed", "myraa")
+    return t == "unknown ai"
 
 
 def _capture_active_display() -> tuple[Any, str]:
     """Capture the display containing the user's foreground application.
 
     Capturing only the foreground *window* made typed requests photograph
-    MYRAA itself, because the user had to focus MYRAA to type the question.
+    Unknown AI itself, because the user had to focus Unknown AI to type the question.
     The packaged app window is therefore hidden for the duration of this one
     capture and restored immediately; the newly exposed foreground display is
     then captured in full. Voice requests made while another app is focused do
@@ -181,7 +181,7 @@ def _capture_active_display() -> tuple[Any, str]:
         import win32gui
 
         candidate = win32gui.GetForegroundWindow()
-        if candidate and _is_myraa_window(original_title):
+        if candidate and _is_unknown_ai_window(original_title):
             own_hwnd = candidate
             own_placement = win32gui.GetWindowPlacement(own_hwnd)
             win32gui.ShowWindow(own_hwnd, win32con.SW_HIDE)
@@ -221,7 +221,7 @@ def _capture_active_display() -> tuple[Any, str]:
                     win32gui.SetWindowPlacement(own_hwnd, own_placement)
                 win32gui.SetForegroundWindow(own_hwnd)
             except Exception as error:  # noqa: BLE001
-                log.warning("[ScreenVision] MYRAA window restore failed: %s", error)
+                log.warning("[ScreenVision] Unknown AI window restore failed: %s", error)
 
 
 def _active_window_bbox():
@@ -270,7 +270,7 @@ def _image_size_kb(img) -> int:
 
 
 def _run_ocr(img) -> str:
-    # Windows' in-box OCR is bundled with MYRAA and needs no separately
+    # Windows' in-box OCR is bundled with Unknown AI and needs no separately
     # installed Tesseract executable. It is also the same physical-pixel OCR
     # used by clickText, so reading and clicking agree on visible labels.
     if os.name == "nt":
@@ -414,7 +414,7 @@ def read_screen(args: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _cleanup_old_temp_files(max_age_s: int = VIEWSCREEN_TEMP_MAX_AGE_S) -> int:
-    """Best-effort reaping of stale myraa-screen-vision temp files."""
+    """Best-effort reaping of stale unknown-ai-screen-vision temp files."""
     removed = 0
     try:
         now = time.time()
@@ -460,7 +460,7 @@ def _save_temp_frame(img, prefix: str = "view") -> Dict[str, Any]:
 def view_screen(args: Dict[str, Any]) -> Dict[str, Any]:
     """Capture the screen for the AI to see.
 
-    The MYRAA Node bridge calls this only when the user has explicitly asked
+    The Unknown AI Node bridge calls this only when the user has explicitly asked
     to look at / analyse / read their screen. The function:
 
       1. Captures the full display containing the foreground application;

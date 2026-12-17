@@ -182,7 +182,7 @@ export class ContextResolver {
 
   private resolveProject(query: string): ResolvedContext {
     const proj = this.memoryStore?.findPreviousProject();
-    const projectName = proj?.project || "Speed Workspace";
+    const projectName = proj?.project || "Unknown AI Workspace";
 
     return {
       originalQuery: query,

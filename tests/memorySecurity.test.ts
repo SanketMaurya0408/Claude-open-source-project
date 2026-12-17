@@ -41,7 +41,7 @@ describe("MILESTONE V1.7: Memory Privacy, Security & Integrity Verification", ()
   let store: AdvancedMemoryStore;
 
   before(async () => {
-    tempDir = path.join(os.tmpdir(), `myraa-sec-test-${Date.now()}`);
+    tempDir = path.join(os.tmpdir(), `unknown-ai-sec-test-${Date.now()}`);
     await fs.mkdir(tempDir, { recursive: true });
     storageFile = path.join(tempDir, "memories.v1.json");
     legacyFile = path.join(tempDir, "memories.json");
@@ -310,7 +310,7 @@ describe("MILESTONE V1.7: Memory Privacy, Security & Integrity Verification", ()
         },
       ];
 
-      const baseInstruction = "You are Speed, an intelligent assistant on Windows.";
+      const baseInstruction = "You are Unknown AI, an intelligent assistant on Windows.";
       const compiledPrompt = formatSystemInstructionsWithMemories(baseInstruction, testMemories);
 
       // Verify XML tag isolation

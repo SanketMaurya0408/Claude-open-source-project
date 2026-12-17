@@ -1,10 +1,10 @@
-# MYRAA API Hub
+# Unknown AI API Hub
 
 The API Hub imports the community-maintained [public-apis catalogue](https://github.com/public-apis/public-apis) without exposing every provider as a model tool.
 
 ## Runtime flow
 
-1. On startup, MYRAA loads the last validated registry from the writable data directory.
+1. On startup, Unknown AI loads the last validated registry from the writable data directory.
 2. If the cache is stale, a background sync fetches the configured catalogue.
 3. The Markdown importer validates table structure, normalizes auth/HTTPS/CORS metadata, removes duplicate documentation URLs, and atomically replaces the cache only when the result passes a minimum-size guard.
 4. Capability search ranks a small relevant provider set. Catalogue presence is not treated as endpoint verification.
@@ -32,4 +32,4 @@ The initial verified adapters are:
 - `GET /api/api-hub/adapters`
 - `POST /api/api-hub/adapters/:adapterId/call`
 
-Mutable registry and adapter data live under `api-hub/` inside MYRAA's existing per-user data directory. Credentials are never stored in the catalogue or adapter files and are never returned by these endpoints.
+Mutable registry and adapter data live under `api-hub/` inside Unknown AI's existing per-user data directory. Credentials are never stored in the catalogue or adapter files and are never returned by these endpoints.

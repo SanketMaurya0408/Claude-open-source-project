@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { MyraaAudioSession, LiveState } from "./lib/audio";
-import { MyraaCoreVisualizer, MyraaEmotion } from "./components/MyraaCoreVisualizer";
+import { UnknownAiAudioSession, LiveState } from "./lib/audio";
+import { UnknownAiCoreVisualizer, UnknownAiEmotion } from "./components/UnknownAiCoreVisualizer";
 import { CharacterStudio } from "./components/character/CharacterStudio";
 import {
   Compass,
@@ -23,8 +23,8 @@ import { Onboarding } from "./components/Onboarding";
 import { api, type AppSettings, type AppSettingsPatch } from "./lib/appApi";
 import { useAppEvents } from "./lib/useAppEvents";
 import { setCharacterRealism } from "./character/materials/AnimeMaterial";
-import { MyraaSettings, loadSettings, saveSettings } from "./lib/settingsStore";
-import { MyraaWakeWordDetector } from "./lib/wakeWord";
+import { UnknownAiSettings, loadSettings, saveSettings } from "./lib/settingsStore";
+import { UnknownAiWakeWordDetector } from "./lib/wakeWord";
 import { playJarvisSound } from "./lib/jarvisSounds";
 
 export default function App() {
@@ -35,7 +35,7 @@ export default function App() {
   const [isScreenSharingPaused, setIsScreenSharingPaused] = useState<boolean>(false);
   const [screenVisionMode, setScreenVisionMode] = useState<boolean>(true);
   // On-demand screen-vision lifecycle (e.g. "what is on my screen?"). Distinct
-  // from the manual SHARE SCREEN flow — this is MYRAA briefly peeking.
+  // from the manual SHARE SCREEN flow — this is Unknown AI briefly peeking.
   const [screenVisionLiveState, setScreenVisionLiveState] = useState<"idle" | "capturing" | "ready" | "error">("idle");
 
   // References to preserve state across intervals
@@ -235,7 +235,7 @@ export default function App() {
         return; // user cancelled
       }
       if (/not supported/i.test(message)) {
-        setErrorText("Continuous screen sharing isn't supported in this build, but you can still ask Speed to look at your screen by saying 'what is on my screen?' or clicking SHARE SCREEN again.");
+        setErrorText("Continuous screen sharing isn't supported in this build, but you can still ask Unknown AI to look at your screen by saying 'what is on my screen?' or clicking SHARE SCREEN again.");
       } else {
         setErrorText(`Could not capture screen: ${message}`);
       }
@@ -293,28 +293,28 @@ export default function App() {
     await startScreenSharing();
   };
 
-  const [activeEmotion, setActiveEmotion] = useState<MyraaEmotion>("idle");
+  const [activeEmotion, setActiveEmotion] = useState<UnknownAiEmotion>("idle");
   const [themeColor, setThemeColor] = useState<string>("charcoal");
   const [userCaption, setUserCaption] = useState<string>("");
   const [characterState, setCharacterState] = useState<"idle" | "thinking" | "talking">("idle");
-  // Which character MYRAA appears as (built-in or locally imported), and the studio.
+  // Which character Unknown AI appears as (built-in or locally imported), and the studio.
   const [activeCharacterId, setActiveCharacterId] = useState<string | undefined>(undefined);
   const [showStudio, setShowStudio] = useState(false);
 
   // UI Mode: JARVIS Arc Reactor Core vs 3D Character
   const [uiMode, setUiMode] = useState<"jarvis" | "character">(() => {
-    return (localStorage.getItem("myraa_ui_mode") as "jarvis" | "character") || "jarvis";
+    return (localStorage.getItem("unknown_ai_ui_mode") as "jarvis" | "character") || "jarvis";
   });
 
   const handleModeChange = (mode: "jarvis" | "character") => {
     setUiMode(mode);
-    localStorage.setItem("myraa_ui_mode", mode);
+    localStorage.setItem("unknown_ai_ui_mode", mode);
   };
 
   // Server-side settings (agent, presence, companion, onboarding…) and live runtime events.
   const [appSettings, setAppSettings] = useState<AppSettings | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const assistantName = appSettings?.identity?.assistantName || "Speed";
+  const assistantName = appSettings?.identity?.assistantName || "Unknown AI";
   const events = useAppEvents();
   const reloadAppSettings = () =>
     api.appSettings()
@@ -328,7 +328,7 @@ export default function App() {
     void reloadAppSettings().then((s) => {
       if (s && !s.onboardingComplete) setShowOnboarding(true);
     });
-    const bridge = (window as unknown as { myraa?: { onOpenStudio?: (cb: () => void) => () => void } }).myraa;
+    const bridge = (window as unknown as { unknownAi?: { onOpenStudio?: (cb: () => void) => () => void } }).unknownAi;
     return bridge?.onOpenStudio?.(() => setShowStudio(true));
   }, []);
   // Realism and cloth settings apply live to the character in this window.
@@ -349,7 +349,7 @@ export default function App() {
   const stagePoseSnapshotKey = JSON.stringify(appSettings?.character?.stagePose ?? null);
   useEffect(() => {
     if (!appSettings) return;
-    window.dispatchEvent(new CustomEvent("myraa:app-settings", { detail: appSettings }));
+    window.dispatchEvent(new CustomEvent("unknown-ai:app-settings", { detail: appSettings }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clothEnabled, clothLooseness, stageSeatKey, stagePoseSnapshotKey]);
   const handleAppSettingsChange = (patch: AppSettingsPatch) => {
@@ -370,7 +370,7 @@ export default function App() {
     });
   };
 
-  const detectEmotionFromText = (text: string): MyraaEmotion => {
+  const detectEmotionFromText = (text: string): UnknownAiEmotion => {
     const lower = text.toLowerCase();
     if (lower.includes("haha") || lower.includes("lol") || lower.includes("funny") || lower.includes("joke") || lower.includes("hehe") || lower.includes("wink")) return "playful";
     if (lower.includes("happy") || lower.includes("harmony") || lower.includes("glad") || lower.includes("joy") || lower.includes("wonderful") || lower.includes("love") || lower.includes("smile")) return "happy";
@@ -389,12 +389,12 @@ export default function App() {
   const [showGuide, setShowGuide] = useState<boolean>(false);
   const [errorText, setErrorText] = useState<string | null>(null);
 
-  // Myraa recollections database core state
+  // Unknown AI recollections database core state
   const [memories, setMemories] = useState<Memory[]>([]);
   const [showMemoryDashboard, setShowMemoryDashboard] = useState<boolean>(false);
 
   // V2: Settings + wake word state
-  const [settings, setSettings] = useState<MyraaSettings>(() => loadSettings());
+  const [settings, setSettings] = useState<UnknownAiSettings>(() => loadSettings());
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>("general");
   const openSettings = (section: SettingsSection = "general") => {
@@ -408,14 +408,14 @@ export default function App() {
   useEffect(() => { showSettingsRef.current = showSettings; }, [showSettings]);
 
   // V2: Wake word detector instance (Web Speech API, lives for the app lifetime)
-  const wakeDetectorRef = useRef<MyraaWakeWordDetector | null>(null);
+  const wakeDetectorRef = useRef<UnknownAiWakeWordDetector | null>(null);
   // Ref indirection so the wake-word callback always calls the latest connect
   // handler, regardless of where it's declared in the component body.
   const connectHandlerRef = useRef<() => void>(() => {});
 
   // Initialize wake detector once on mount.
   useEffect(() => {
-    const det = new MyraaWakeWordDetector();
+    const det = new UnknownAiWakeWordDetector();
     wakeDetectorRef.current = det;
     return () => {
       det.stop();
@@ -430,9 +430,9 @@ export default function App() {
     // In Electron desktop environment, the dedicated background voice worker window
     // handles continuous wake-word listening with backgroundThrottling: false.
     // Sync user wake/mic settings with Electron and suppress redundant renderer mic capture.
-    const myraaBridge = window.myraa;
-    if (myraaBridge?.isDesktop) {
-      myraaBridge.syncVoiceSettings?.({
+    const unknown aiBridge = window.unknownAi;
+    if (unknown aiBridge?.isDesktop) {
+      unknown aiBridge.syncVoiceSettings?.({
         wakeWordEnabled: settings.wakeWordEnabled,
         alwaysListen: settings.alwaysListen ?? true,
         wakePhrase: settings.wakePhrase || "Hey Friday",
@@ -462,12 +462,12 @@ export default function App() {
   }, [settings.wakeWordEnabled, settings.alwaysListen, settings.wakePhrase, settings.micDeviceId, settings.sensitivity, state]);
 
   // Handle settings changes: persist to localStorage + update state.
-  const handleSettingsChange = (patch: Partial<MyraaSettings>) => {
+  const handleSettingsChange = (patch: Partial<UnknownAiSettings>) => {
     const next = saveSettings(patch);
     setSettings(next);
   };
 
-  const sessionRef = useRef<MyraaAudioSession | null>(null);
+  const sessionRef = useRef<UnknownAiAudioSession | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatEntry[]>(() => loadStoredChatHistory());
   const chatHistoryRef = useRef<ChatEntry[]>(chatMessages);
   useEffect(() => {
@@ -490,7 +490,7 @@ export default function App() {
     };
   }, []);
   // State mirrors the ref so the 3D renderer receives new audio analysers immediately.
-  const [audioSession, setAudioSession] = useState<MyraaAudioSession | null>(null);
+  const [audioSession, setAudioSession] = useState<UnknownAiAudioSession | null>(null);
 
   // Fetch initial recollections from backend database
   useEffect(() => {
@@ -536,7 +536,7 @@ export default function App() {
 
   // Initialize the audio session handlers once on mount
   useEffect(() => {
-    const session = new MyraaAudioSession({
+    const session = new UnknownAiAudioSession({
       onStateChange: (newState) => {
         setState(newState);
         if (newState === "disconnected") {
@@ -599,7 +599,7 @@ export default function App() {
       onScreenVisionState: (visionState, info) => {
         setScreenVisionLiveState(visionState);
         if (info?.error) {
-          setErrorText(`Speed couldn't see your screen: ${info.error}`);
+          setErrorText(`Unknown AI couldn't see your screen: ${info.error}`);
         } else if (visionState === "ready" && info?.activeWindow) {
           console.log(`[ScreenVision] Looking at: ${info.activeWindow}`);
         }
@@ -752,7 +752,7 @@ export default function App() {
 
   return (
     <div
-      id="myraa-holographic-desktop"
+      id="unknown-ai-holographic-desktop"
       className={`relative w-full h-screen overflow-hidden bg-[#020205] text-white ${getAmbientStyles()} theme-transition flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5 select-none`}
     >
       {showStudio && (
@@ -775,9 +775,9 @@ export default function App() {
       {/* Decorative grid pattern background */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.012)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.012)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none opacity-40" />
 
-      {/* FULL VIEWPORT HOLOGRAPHIC STAGE: Myraa materializes across the entire screen */}
+      {/* FULL VIEWPORT HOLOGRAPHIC STAGE: Unknown AI materializes across the entire screen */}
       <div className="absolute inset-0 z-0 pointer-events-auto select-none">
-        <MyraaCoreVisualizer
+        <UnknownAiCoreVisualizer
           session={audioSession}
           state={state}
           themeColor={themeColor}
@@ -1024,7 +1024,7 @@ export default function App() {
         themeColor={themeColor}
       />
 
-      {/* What MYRAA is doing on the PC, plus approval requests (always shown). */}
+      {/* What Unknown AI is doing on the PC, plus approval requests (always shown). */}
       <TaskHud
         events={events}
         showHud={appSettings?.autonomy.showTaskHud ?? true}

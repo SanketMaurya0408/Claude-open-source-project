@@ -36,7 +36,7 @@ test("public-apis importer parses fields, status and duplicates", () => {
 });
 
 test("capability registry persists and ranks relevant ready providers", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-api-registry-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-api-registry-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const file = path.join(dir, "providers.json");
   const registry = new ApiCapabilityRegistry(file, "fixture");
@@ -52,7 +52,7 @@ test("capability registry persists and ranks relevant ready providers", async (t
 });
 
 test("API hub sync validates and caches the upstream catalogue", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-api-service-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-api-service-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   let calls = 0;
   const service = new ApiHubService({
@@ -74,7 +74,7 @@ test("API hub sync validates and caches the upstream catalogue", async (t) => {
 });
 
 test("adapter registry rejects code-like or unverified adapters", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-adapters-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-adapters-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const registry = new ApiAdapterRegistry(path.join(dir, "adapters.json"));
   await registry.initialize();
@@ -160,7 +160,7 @@ test("API hub blocks SSRF URLs, private redirects, and oversized catalogues", as
   }
   assert.equal(isSafePublicUrl("https://catalogue.example.test/README.md"), true);
 
-  const unsafeDir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-api-unsafe-"));
+  const unsafeDir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-api-unsafe-"));
   t.after(() => fs.rm(unsafeDir, { recursive: true, force: true }));
   let unsafeFetcherCalled = false;
   const unsafeService = new ApiHubService({
@@ -175,7 +175,7 @@ test("API hub blocks SSRF URLs, private redirects, and oversized catalogues", as
   await assert.rejects(() => unsafeService.sync(), /safe public HTTP/);
   assert.equal(unsafeFetcherCalled, false);
 
-  const redirectDir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-api-redirect-"));
+  const redirectDir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-api-redirect-"));
   t.after(() => fs.rm(redirectDir, { recursive: true, force: true }));
   const redirectService = new ApiHubService({
     dataDir: redirectDir,
@@ -191,7 +191,7 @@ test("API hub blocks SSRF URLs, private redirects, and oversized catalogues", as
   await redirectService.initialize();
   await assert.rejects(() => redirectService.sync(), /redirected to an unsafe URL/);
 
-  const sizeDir = await fs.mkdtemp(path.join(os.tmpdir(), "myraa-api-size-"));
+  const sizeDir = await fs.mkdtemp(path.join(os.tmpdir(), "unknown-ai-api-size-"));
   t.after(() => fs.rm(sizeDir, { recursive: true, force: true }));
   const oversizedService = new ApiHubService({
     dataDir: sizeDir,

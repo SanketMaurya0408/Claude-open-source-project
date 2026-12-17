@@ -251,10 +251,10 @@ function mergePolicy(stored: PermissionPolicy): PermissionPolicy {
   return merged;
 }
 
-/** First-run migration from the previous MYRAA_PERMISSION_* boolean flags. */
+/** First-run migration from the previous UNKNOWN_AI_PERMISSION_* boolean flags. */
 export function migrateFromLegacyEnv(env: NodeJS.ProcessEnv): PermissionPolicy {
   const policy = structuredClone(DEFAULT_POLICY);
-  const off = (name: string) => ["0", "false", "no", "off"].includes(String(env[`MYRAA_PERMISSION_${name}`] ?? "").trim().toLowerCase());
+  const off = (name: string) => ["0", "false", "no", "off"].includes(String(env[`UNKNOWN_AI_PERMISSION_${name}`] ?? "").trim().toLowerCase());
   const deny = (...capabilities: Capability[]) => {
     for (const capability of capabilities) policy.capabilities[capability] = { decision: "deny" };
   };

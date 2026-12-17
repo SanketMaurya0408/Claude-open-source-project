@@ -15,14 +15,14 @@ import { qualityProfile, reportGraphicsTrouble, withQuality } from './core/quali
 import type { CharacterActivity } from './behaviour/behaviours';
 import { stagePoseKey } from '@/shared/character/stagePose';
 
-export interface MyraaCharacterProps {
+export interface UnknownAiCharacterProps {
   /** Which character to display. Defaults to the registry default. */
   characterId?: string;
   /** What she is currently doing, which drives gaze and behaviour selection. */
   activity: CharacterActivity;
   /** Emotional expression to hold. */
   emotion: string;
-  /** MYRAA's voice output, used for lip sync. */
+  /** Unknown AI's voice output, used for lip sync. */
   outputAnalyser: AnalyserNode | null;
   /** The user's microphone, used for listening reactions. */
   inputAnalyser: AnalyserNode | null;
@@ -97,7 +97,7 @@ const ImportFirstCharacter: React.FC = () => {
   };
 
   const pick = async () => {
-    const bridge = (window as unknown as { myraa?: { pickCharacterSource?: () => Promise<string | null> } }).myraa;
+    const bridge = (window as unknown as { unknownAi?: { pickCharacterSource?: () => Promise<string | null> } }).unknownAi;
     if (bridge?.pickCharacterSource) {
       const source = await bridge.pickCharacterSource();
       if (!source) return;
@@ -112,7 +112,7 @@ const ImportFirstCharacter: React.FC = () => {
       <div className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-white/10 bg-[#07080d]/90 px-6 py-5 text-center shadow-2xl backdrop-blur-md">
         <div className="font-display text-lg text-white">Bring your character</div>
         <p className="max-w-sm text-xs leading-relaxed text-slate-300">
-          Speed doesn't come with a 3D model. Import any MMD character you're allowed to use (.pmx, or a .zip / folder that contains one). It stays on your PC.
+          Unknown AI doesn't come with a 3D model. Import any MMD character you're allowed to use (.pmx, or a .zip / folder that contains one). It stays on your PC.
         </p>
         <button
           type="button"
@@ -156,7 +156,7 @@ interface LoadState {
   error: string | null;
 }
 
-export const MyraaCharacter: React.FC<MyraaCharacterProps> = ({
+export const UnknownAiCharacter: React.FC<UnknownAiCharacterProps> = ({
   characterId,
   activity,
   emotion,
@@ -236,7 +236,7 @@ export const MyraaCharacter: React.FC<MyraaCharacterProps> = ({
     // instead of leaving a blank or frozen window.
     const onContextLost = (event: Event) => {
       event.preventDefault();
-      console.warn('[MyraaCharacter] WebGL context lost; rebuilding');
+      console.warn('[UnknownAiCharacter] WebGL context lost; rebuilding');
       // Usually the GPU ran out of memory: Auto quality asks for less next time.
       reportGraphicsTrouble();
       window.setTimeout(() => setContextGeneration((n) => n + 1), 1_000);
@@ -271,14 +271,14 @@ export const MyraaCharacter: React.FC<MyraaCharacterProps> = ({
             if (!cancelled) setLoad({ phase, ratio, error: null });
           },
           onError: (error) => {
-            console.error('[MyraaCharacter]', error);
+            console.error('[UnknownAiCharacter]', error);
             if (!cancelled) setLoad((prev) => ({ ...prev, error: error.message }));
           },
         });
         systemRef.current = system;
         // Dev-only handle for inspecting the live character from the console.
         if (import.meta.env.DEV) {
-          (window as unknown as { __myraa?: CharacterSystem }).__myraa = system;
+          (window as unknown as { __unknownAi?: CharacterSystem }).__unknownAi = system;
         }
         system.resize(container.clientWidth, container.clientHeight);
         // Realism and cloth are server settings so every window renders alike.
@@ -358,8 +358,8 @@ export const MyraaCharacter: React.FC<MyraaCharacterProps> = ({
         }
       }
     };
-    window.addEventListener('myraa:app-settings', onSettings);
-    return () => window.removeEventListener('myraa:app-settings', onSettings);
+    window.addEventListener('unknown-ai:app-settings', onSettings);
+    return () => window.removeEventListener('unknown-ai:app-settings', onSettings);
   }, []);
 
   // ---- grab her clothes ----------------------------------------------------

@@ -12,9 +12,9 @@ from desktop_agent import tools_startup
 class StartupTests(unittest.TestCase):
     def test_packaged_runtime_uses_the_real_executable_without_python_or_npm(self):
         with tempfile.TemporaryDirectory() as directory:
-            executable = Path(directory) / "MYRAA runtime.exe"
+            executable = Path(directory) / "Unknown AI runtime.exe"
             executable.write_bytes(b"test")
-            with patch.dict(os.environ, {"MYRAA_EXECUTABLE": str(executable)}, clear=False):
+            with patch.dict(os.environ, {"UNKNOWN_AI_EXECUTABLE": str(executable)}, clear=False):
                 command, target = tools_startup._startup_command()
         self.assertEqual(command, f'"{executable}"')
         self.assertEqual(target, str(executable))

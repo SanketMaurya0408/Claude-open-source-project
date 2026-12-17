@@ -1,5 +1,5 @@
 /**
- * Settings — one place for everything Speed can be configured to do.
+ * Settings — one place for everything Unknown AI can be configured to do.
  *
  * Two stores back this page:
  *  - local renderer settings (src/lib/settingsStore.ts): wake word, mic,
@@ -14,7 +14,7 @@ import {
   Settings, X, Power, Mic, Cpu, Info, Check, AlertTriangle, Sparkles, Loader2, Brain, ShieldCheck,
   Bell, Eye, MonitorSmartphone, Lock, Wrench, Flame, Database, Volume2,
 } from "lucide-react";
-import type { MyraaSettings } from "../lib/settingsStore";
+import type { UnknownAiSettings } from "../lib/settingsStore";
 import { api, type AppSettings, type AppSettingsPatch } from "../lib/appApi";
 import { DEFAULT_ASSISTANT_NAME } from "../../shared/assistantIdentity";
 import {
@@ -39,8 +39,8 @@ interface SettingsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   /** Local renderer settings (owned by App so wake-word state stays in sync). */
-  settings: MyraaSettings;
-  onChange: (patch: Partial<MyraaSettings>) => void;
+  settings: UnknownAiSettings;
+  onChange: (patch: Partial<UnknownAiSettings>) => void;
   /** Server-side settings (owned by App; null while loading). */
   appSettings: AppSettings | null;
   onAppSettingsChange: (patch: AppSettingsPatch) => void;
@@ -452,7 +452,7 @@ export function SettingsPanel({ isOpen, onClose, settings, onChange, appSettings
                               ? (sttStatus?.whisperCliExists ? "Found on disk" : "File not found")
                               : sttStatus?.whisperCliExists && sttStatus.whisperCliPath
                                 ? `Auto-detected: ${sttStatus.whisperCliPath}`
-                                : "Leave empty for Windows SAPI (or place in %APPDATA%\\Speed\\whisper)"
+                                : "Leave empty for Windows SAPI (or place in %APPDATA%\\Unknown AI\\whisper)"
                           }
                         >
                           <div className="flex items-center gap-1.5">
@@ -465,11 +465,11 @@ export function SettingsPanel({ isOpen, onClose, settings, onChange, appSettings
                               spellCheck={false}
                               className="w-48 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 font-mono text-[11px] text-white outline-none focus:border-cyan-400/50"
                             />
-                            {window.myraa?.pickFile && (
+                            {window.unknownAi?.pickFile && (
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  const picked = await window.myraa?.pickFile?.("whisper-cli");
+                                  const picked = await window.unknownAi?.pickFile?.("whisper-cli");
                                   if (picked) patch({ voice: { whisperCliPath: picked } });
                                 }}
                                 className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] text-slate-200 hover:bg-white/10 cursor-pointer"
@@ -499,11 +499,11 @@ export function SettingsPanel({ isOpen, onClose, settings, onChange, appSettings
                               spellCheck={false}
                               className="w-48 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 font-mono text-[11px] text-white outline-none focus:border-cyan-400/50"
                             />
-                            {window.myraa?.pickFile && (
+                            {window.unknownAi?.pickFile && (
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  const picked = await window.myraa?.pickFile?.("whisper-model");
+                                  const picked = await window.unknownAi?.pickFile?.("whisper-model");
                                   if (picked) patch({ voice: { whisperModelPath: picked } });
                                 }}
                                 className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] text-slate-200 hover:bg-white/10 cursor-pointer"
@@ -648,7 +648,7 @@ export function SettingsPanel({ isOpen, onClose, settings, onChange, appSettings
                       <SliderRow label="Shine" description="Reflection highlights on the character (not scene brightness)." value={settings.characterShine} min={0} max={100} unit="%" onChange={(v) => onChange({ characterShine: v })} />
                     </Group>
                     {app && (
-                      <Group title="Desktop companion" hint="Speed standing on your desktop or taskbar outside this window. Drag her around; right-click for options.">
+                      <Group title="Desktop companion" hint="Unknown AI standing on your desktop or taskbar outside this window. Drag her around; right-click for options.">
                         <ToggleRow label="Show on the desktop" checked={app.companion.enabled} onChange={(v) => patch({ companion: { enabled: v } })} />
                         <SliderRow label="Size" value={Math.round(app.companion.scale * 100)} min={40} max={250} step={5} unit="%" onChange={(v) => patch({ companion: { scale: v / 100 } })} />
                         <Row label="In full-screen apps and games" description="What the companion does when something goes full screen.">

@@ -1,5 +1,5 @@
 /**
- * ConversationPresenceEngine — decides whether MYRAA may speak on her own.
+ * ConversationPresenceEngine — decides whether Unknown AI may speak on her own.
  *
  * Silence is not a reason to talk. A proactive utterance needs a concrete
  * reason, passes the user's proactivity level (QUIET / BALANCED / LIVELY),
@@ -14,7 +14,7 @@ export type ProactivityLevel = "quiet" | "balanced" | "lively";
 
 export type ConversationState =
   | "USER_SPEAKING"
-  | "MYRAA_SPEAKING"
+  | "UNKNOWN_AI_SPEAKING"
   | "TASK_RUNNING"
   | "USER_ACTIVE_PC"
   | "WATCHING_SCREEN"
@@ -57,7 +57,7 @@ export interface SpeechVerdict {
 
 const LEVEL_REASONS: Record<ProactivityLevel, Set<ProactiveReason>> = {
   quiet: new Set(["task_needs_user", "task_failed", "task_completed", "alarm", "reminder", "critical_warning"]),
-  // Continuations are LIVELY-only: in BALANCED a pause after MYRAA's reply never prompts more talk.
+  // Continuations are LIVELY-only: in BALANCED a pause after Unknown AI's reply never prompts more talk.
   balanced: new Set(["task_needs_user", "task_failed", "task_completed", "alarm", "reminder", "critical_warning", "away_checkin", "user_returned", "download_finished", "user_seems_stuck"]),
   lively: new Set(["task_needs_user", "task_failed", "task_completed", "alarm", "reminder", "critical_warning", "away_checkin", "user_returned", "download_finished", "user_seems_stuck", "conversation_continuation", "visual_event", "casual"]),
 };
@@ -88,7 +88,7 @@ export const DEFAULT_PRESENCE_SETTINGS: PresenceSettings = {
 
 export class ConversationPresenceEngine {
   private userSpeaking = false;
-  private myraaSpeaking = false;
+  private unknownAiSpeaking = false;
   private taskRunning = false;
   private watchingScreen = false;
   private dndManual = false;
@@ -144,8 +144,8 @@ export class ConversationPresenceEngine {
     this.emit();
   }
 
-  myraaSpeakingChanged(speaking: boolean): void {
-    this.myraaSpeaking = speaking;
+  unknownAiSpeakingChanged(speaking: boolean): void {
+    this.unknownAiSpeaking = speaking;
     if (!speaking) this.lastExchangeAt = this.now();
     this.emit();
   }
@@ -201,7 +201,7 @@ export class ConversationPresenceEngine {
 
   state(): ConversationState {
     if (this.userSpeaking) return "USER_SPEAKING";
-    if (this.myraaSpeaking) return "MYRAA_SPEAKING";
+    if (this.unknownAiSpeaking) return "UNKNOWN_AI_SPEAKING";
     if (this.dnd.active) return "DO_NOT_DISTURB";
     if (this.taskRunning) return "TASK_RUNNING";
     if (this.sleeping) return "SLEEPING";
@@ -234,7 +234,7 @@ export class ConversationPresenceEngine {
     const userInitiated = USER_INITIATED.has(request.reason);
 
     if (this.userSpeaking) return { allowed: false, channel: "none", why: "The user is speaking." };
-    if (this.myraaSpeaking && request.priority !== "critical") return { allowed: false, channel: "none", why: "Already speaking." };
+    if (this.unknownAiSpeaking && request.priority !== "critical") return { allowed: false, channel: "none", why: "Already speaking." };
 
     if (this.dnd.active) {
       if (request.priority === "critical") return { allowed: true, channel: "voice", why: "Critical despite DND." };
@@ -315,7 +315,7 @@ export class ConversationPresenceEngine {
       dnd: this.dnd,
       sleeping: this.sleeping,
       userSpeaking: this.userSpeaking,
-      myraaSpeaking: this.myraaSpeaking,
+      unknownAiSpeaking: this.unknownAiSpeaking,
       taskRunning: this.taskRunning,
       presence: this.presence?.state ?? null,
       lastExchangeAt: this.lastExchangeAt,

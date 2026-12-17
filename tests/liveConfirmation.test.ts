@@ -8,7 +8,7 @@ import type { LiveCallbacks } from "@google/genai";
 import express from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import { CognitiveRuntime, TaskCritic, ToolExecutor, ToolRegistry } from "../cognition";
-import { MyraaRuntime } from "../runtime/myraaRuntime";
+import { UnknownAiRuntime } from "../runtime/unknownAiRuntime";
 import { attachGeminiLiveHandler } from "../server_live";
 import type { ScreenVisionPipeline } from "../server_screenVision";
 
@@ -31,7 +31,7 @@ async function waitFor<T>(fn: () => Promise<T | null | undefined> | T | null | u
 }
 
 async function startLiveHarness(confirmationTimeoutMs = 5_000) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myraa-live-confirm-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "unknown-ai-live-confirm-"));
   fs.mkdirSync(path.join(dir, "models"), { recursive: true });
   fs.writeFileSync(
     path.join(dir, "models", "models.json"),
@@ -59,7 +59,7 @@ async function startLiveHarness(confirmationTimeoutMs = 5_000) {
     emit: async () => {},
   });
 
-  const runtime = new MyraaRuntime({
+  const runtime = new UnknownAiRuntime({
     dataDir: dir,
     callAgent: async () => ({ ok: true }),
     getSecret: () => undefined,

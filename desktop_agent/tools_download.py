@@ -1,5 +1,5 @@
 """
-Automated file and media downloader for Speed:
+Automated file and media downloader for Unknown AI:
 Download files from web URLs directly into the user's Downloads or specified
 folder with progress tracking, file verification, and sanitized naming.
 """
@@ -171,7 +171,7 @@ def download_file(args: Dict[str, Any]) -> Dict[str, Any]:
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/124.0.0.0 Safari/537.36 Speed/2.1.0"
+            "Chrome/124.0.0.0 Safari/537.36 UnknownAI/2.1.0"
         )
     }
 

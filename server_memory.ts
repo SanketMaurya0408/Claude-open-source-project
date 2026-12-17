@@ -147,7 +147,7 @@ export function formatSystemInstructionsWithMemories(
     { key: "user_profile", altKey: "identity", label: "User Profile (Name, nickname, profession, background)" },
     { key: "communication_preference", altKey: "behavior", label: "Communication Preferences (Style, language, tone, verbosity)" },
     { key: "frequently_used_apps", altKey: "", label: "Frequently Used Applications (Chrome, VS Code, Steam, etc.)" },
-    { key: "important_projects", altKey: "project", label: "Important Projects (Speed, Friday, active repos, architectures)" },
+    { key: "important_projects", altKey: "project", label: "Important Projects (Unknown AI, Friday, active repos, architectures)" },
     { key: "technical_preference", altKey: "", label: "Technical Preferences (OS, package managers, tools, CLI preference)" },
     { key: "conversation_fact", altKey: "emotional", label: "Important Conversation Facts (Key discussion points & context)" },
     { key: "task_outcome", altKey: "goal", label: "Previous Task Outcomes (Recorded task history & results)" },
@@ -306,7 +306,7 @@ ${dialogueContext}
   - personal_preference, user_profile, communication_preference, frequently_used_apps, important_projects, technical_preference, conversation_fact.
 - PRIVACY RESTRICTIONS:
   - NEVER output passwords, API keys, Bearer tokens, credentials, or credit card numbers. If the user mentioned a secret or credential, IGNORE IT COMPLETELY.
-- TEXT STYLE: Express the memories as clean, concise, third-person declarative summaries (e.g., 'The user is building a project named Speed.', 'The user prefers Chrome as their primary browser.'). Do not include conversational filler, quotes, or timestamps.
+- TEXT STYLE: Express the memories as clean, concise, third-person declarative summaries (e.g., 'The user is building a project named Unknown AI.', 'The user prefers Chrome as their primary browser.'). Do not include conversational filler, quotes, or timestamps.
 - ID: For ADD, leave blank. For UPDATE or REMOVE, provide the exact 'id' from the "Current user memories" list.`;
 
     let resultObj: { transactions?: MemoryTransaction[] };

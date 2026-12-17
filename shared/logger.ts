@@ -21,7 +21,7 @@ const LEVEL_ORDER: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, e
 class LogHub {
   private dir: string | null = null;
   private readonly ring: LogEntry[] = [];
-  private minLevel: LogLevel = (process.env.MYRAA_LOG_LEVEL as LogLevel) || "info";
+  private minLevel: LogLevel = (process.env.UNKNOWN_AI_LOG_LEVEL as LogLevel) || "info";
   private readonly listeners = new Set<(entry: LogEntry) => void>();
 
   configure(dir: string, minLevel?: LogLevel): void {
@@ -54,7 +54,7 @@ class LogHub {
     }
     if (!this.dir) return;
     try {
-      fs.appendFile(path.join(this.dir, "myraa.jsonl"), `${JSON.stringify(entry)}\n`, () => {});
+      fs.appendFile(path.join(this.dir, "unknown-ai.jsonl"), `${JSON.stringify(entry)}\n`, () => {});
     } catch {
       /* best-effort */
     }
