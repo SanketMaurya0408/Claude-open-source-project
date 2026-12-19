@@ -12,7 +12,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { readJsonFile, writeJsonFile } from "../shared/jsonFile";
-import { safeFetch } from "../shared/netSafety";
+import { safeFetch, type SafeFetchTransport } from "../shared/netSafety";
 
 export interface DownloadRecord {
   id: string;
@@ -59,12 +59,12 @@ export class DownloadManager {
     return this.records.find((record) => record.id === id);
   }
 
-  async start(url: string, options: { filename?: string; taskId?: string | null; signal?: AbortSignal; onProgress?: (record: DownloadRecord) => void; force?: boolean; maxBytes?: number } = {}): Promise<DownloadRecord> {
+  async start(url: string, options: { filename?: string; taskId?: string | null; signal?: AbortSignal; onProgress?: (record: DownloadRecord) => void; force?: boolean; maxBytes?: number; transport?: SafeFetchTransport } = {}): Promise<DownloadRecord> {
     const directory = await this.downloadsDir();
     const maxBytes = options.maxBytes !== undefined && Number.isFinite(options.maxBytes) && options.maxBytes > 0
       ? options.maxBytes
       : DEFAULT_MAX_DOWNLOAD_BYTES;
-    const response = await safeFetch(url, { signal: options.signal, headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Unknown AI/2.0" } });
+    const response = await safeFetch(url, { signal: options.signal, transport: options.transport, headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Unknown AI/2.0" } });
     if (!response.ok || !response.body) throw new Error(`Download failed: HTTP ${response.status}.`);
     const finalUrl = (response as Response & { finalUrl?: string }).finalUrl || url;
     const mime = response.headers.get("content-type");

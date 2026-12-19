@@ -397,7 +397,14 @@ describe("PHASE 7: Release Artifacts & PE Binary Verification", () => {
     const sumsText = fs.readFileSync(sumsPath, "utf8");
     for (const [name, p] of [[`Unknown-AI-Setup-${version}.exe`, setupPath], [`Unknown-AI-Portable-${version}.exe`, portablePath]] as const) {
       const expectedHash = crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex").toUpperCase();
-      assert.match(sumsText, new RegExp(`^${expectedHash}\\s+${name.replace(/\./g, "\\.")}$`, "m"));
+      const sumLines = sumsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      assert.ok(
+        sumLines.some((line) => {
+          const parts = line.split(/\s+/);
+          return parts.length === 2 && parts[0] === expectedHash && parts[1] === name;
+        }),
+        `SHA256SUMS.txt must contain matching checksum for ${name}`,
+      );
     }
   });
 });

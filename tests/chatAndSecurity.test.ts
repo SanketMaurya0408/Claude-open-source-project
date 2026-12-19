@@ -39,21 +39,32 @@ import {
 } from "../src/lib/chatHistory";
 
 test("safeFetch rejects HTTP redirects pointing to loopback or private hosts", async () => {
-  const originalFetch = globalThis.fetch;
   let calls = 0;
-  globalThis.fetch = (async () => {
+  const transport = async () => {
     calls += 1;
     return new Response(null, { status: 302, headers: { location: "http://127.0.0.1:8765/health" } });
-  }) as typeof fetch;
+  };
 
-  try {
+  await assert.rejects(
+    safeFetch("http://93.184.216.34/start", { transport }),
+    /Private, loopback, or link-local destinations are not allowed/i,
+  );
+  assert.equal(calls, 1);
+});
+
+test("safeFetch rejects trailing-dot localhost and IPv4-embedded IPv6 SSRF addresses", async () => {
+  const transport = async () => new Response("unexpected", { status: 200 });
+  for (const blocked of [
+    "http://localhost./api/config",
+    "http://[::ffff:7f00:1]/health",
+    "http://[::127.0.0.1]/health",
+    "http://[64:ff9b::169.254.169.254]/latest/meta-data/",
+    "http://[2002:7f00:1::]/admin",
+  ]) {
     await assert.rejects(
-      safeFetch("http://93.184.216.34/start"),
-      /Private, loopback, or link-local destinations are not allowed/i,
+      safeFetch(blocked, { transport }),
+      /(Local network addresses|Private, loopback, or link-local destinations) are not allowed/i,
     );
-    assert.equal(calls, 1);
-  } finally {
-    globalThis.fetch = originalFetch;
   }
 });
 

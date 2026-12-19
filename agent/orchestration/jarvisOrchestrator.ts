@@ -61,6 +61,15 @@ export interface JarvisOrchestratorDeps {
   interruptFn?: () => void;
 }
 
+function isClickCommand(input: string): boolean {
+  const clickMatch = /^click\s+/i.exec(input);
+  if (!clickMatch) return false;
+  let rest = input.slice(clickMatch[0].length);
+  const theMatch = /^the\s+/i.exec(rest);
+  if (theMatch) rest = rest.slice(theMatch[0].length);
+  return rest.trim().length > 0;
+}
+
 export class JarvisOrchestrator {
   private state: JarvisState = "IDLE";
   private personality: PersonalitySettings;
@@ -232,8 +241,8 @@ export class JarvisOrchestrator {
     const title = isUnfiltered ? "boss" : "sir";
 
     const escapedName = this.assistantName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const wakePhraseRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\s+ai|${escapedName})|friday|unknown\s+ai|${escapedName})[,;\\s]*$`, "i");
-    const rememberCmdRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\s+ai|${escapedName})[,;\\s]+)?remember\\b`, "i");
+    const wakePhraseRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\\s+ai|${escapedName})|friday|unknown\\s+ai|${escapedName})[,;\\s]*$`, "i");
+    const rememberCmdRe = new RegExp(`^(?:hey\\s+(?:friday|unknown\\s+ai|${escapedName})[,;\\s]+)?remember\\b`, "i");
 
     // 1. If waking up via wake-word ("Hey Friday" / "Hey <Name>")
     if (input.type === "voice" && wakePhraseRe.test(utterance)) {
@@ -311,7 +320,7 @@ export class JarvisOrchestrator {
     }
 
     // 6. UI Element Grounding / Visual Interaction ("Click the Save button")
-    if (/^click\s+(?:the\s+)?(.+?)(?:\s+button)?$/i.test(utterance)) {
+    if (isClickCommand(utterance)) {
       const cmdResult = await this.commandProcessor.executeCommand(utterance);
       this.setState("SPEAKING");
       if (cmdResult.responseSpeech && this.speakFn) {

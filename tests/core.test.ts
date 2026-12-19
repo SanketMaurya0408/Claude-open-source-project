@@ -258,43 +258,41 @@ test("DownloadManager and sanitizeFilename enforce size limits, executable flags
   assert.match(sanitizeFilename("CON."), /^download_\d+$/);
 
   const dir = tempDir();
-  const originalFetch = globalThis.fetch;
   try {
     const manager = new DownloadManager(dir, async () => dir);
     await manager.initialize();
 
-    globalThis.fetch = (async () => new Response(new Uint8Array([1, 2, 3, 4]), {
+    const bigTransport = async () => new Response(new Uint8Array([1, 2, 3, 4]), {
       status: 200,
       headers: { "Content-Length": "4096" },
-    })) as typeof fetch;
+    });
 
     await assert.rejects(
-      () => manager.start("http://93.184.216.34/big.bin", { maxBytes: 1024 }),
+      () => manager.start("http://93.184.216.34/big.bin", { maxBytes: 1024, transport: bigTransport }),
       /exceeds maximum allowed size/i,
     );
 
     const chunk = new Uint8Array(600);
-    globalThis.fetch = (async () => new Response(new ReadableStream<Uint8Array>({
+    const streamTransport = async () => new Response(new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(chunk);
         controller.enqueue(chunk);
         controller.close();
       },
-    }), { status: 200 })) as typeof fetch;
+    }), { status: 200 });
 
     await assert.rejects(
-      () => manager.start("http://93.184.216.34/stream.bin", { maxBytes: 1000 }),
+      () => manager.start("http://93.184.216.34/stream.bin", { maxBytes: 1000, transport: streamTransport }),
       /exceeded maximum allowed size/i,
     );
     const lingeringParts = fs.readdirSync(dir).filter((f) => f.endsWith(".part"));
     assert.deepEqual(lingeringParts, []);
 
-    globalThis.fetch = (async () => new Response("url", { status: 200 })) as typeof fetch;
-    const ok = await manager.start("http://93.184.216.34/link.url.", { maxBytes: 1024 });
+    const okTransport = async () => new Response("url", { status: 200 });
+    const ok = await manager.start("http://93.184.216.34/link.url.", { maxBytes: 1024, transport: okTransport });
     assert.equal(ok.filename, "link.url");
     assert.equal(ok.executable, true);
   } finally {
-    globalThis.fetch = originalFetch;
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

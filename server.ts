@@ -1,4 +1,5 @@
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import http from "http";
 import path from "path";
 import { WebSocketServer } from "ws";
@@ -931,6 +932,14 @@ async function startServer() {
     temperature: 0.2,
   }, { role: "background", maxQuotaWaitMs: 5_000, maxAttempts: 1 })).json);
 
+  const localApiRateLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: 1200,
+    standardHeaders: false,
+    legacyHeaders: false,
+  });
+  app.use(localApiRateLimiter);
+
   // Local-only API surface: reject requests whose Host/Origin is not this
   // machine (DNS-rebinding and cross-site requests including sandboxed `Origin: null` frames).
   app.use((req, res, next) => {
@@ -1397,8 +1406,14 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    const staticFallbackRateLimiter = rateLimit({
+      windowMs: 60_000,
+      limit: 1200,
+      standardHeaders: false,
+      legacyHeaders: false,
+    });
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.get('*', staticFallbackRateLimiter, (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

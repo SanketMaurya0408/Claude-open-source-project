@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import { rateLimit } from "express-rate-limit";
 import * as fs from "fs";
 import path from "path";
 import { getDesktopContextManager } from "./agent/desktopContext";
@@ -13,6 +14,7 @@ import type { ServerRoutesDeps } from "./server_routes";
 import { ScreenVisionPipeline, type ScreenVisionFrame } from "./server_screenVision";
 import { appEvents } from "./shared/appEvents";
 import { assertSafeExternalUrl, readResponseTextWithLimit, safeFetch } from "./shared/netSafety";
+import { stripHtmlNoise, stripHtmlTags } from "./agent/webFetch";
 import { handleVoiceCommandRequest } from "./voice/localVoiceBridge";
 
 /** Register desktop intelligence, orchestration, voice, telemetry, log, and proxy routes. */
@@ -345,8 +347,15 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
     return latest;
   }
 
+  const desktopReadRateLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: 120,
+    standardHeaders: false,
+    legacyHeaders: false,
+  });
+
   // V2: Logs API — returns recent log entries (last 100 lines) for display.
-  app.get("/api/logs/:file", async (req, res) => {
+  app.get("/api/logs/:file", desktopReadRateLimiter, async (req, res) => {
     try {
       const fileName = String(req.params.file);
       // Whitelist to prevent directory traversal.
@@ -388,7 +397,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       }
       await assertSafeExternalUrl(url);
 
-      console.log(`[Proxy Scraper] Fetching external content for: ${url}`);
+      console.log("[Proxy Scraper] Fetching external content for:", String(url).slice(0, 500));
       const response = await safeFetch(url, {
         signal: AbortSignal.timeout(15_000),
         headers: {
@@ -401,7 +410,8 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
         throw new Error(`Scraper failed to load page: status ${response.status}`);
       }
 
-      const html = await readResponseTextWithLimit(response, 2_000_000, "Web page");
+      const rawHtml = await readResponseTextWithLimit(response, 2_000_000, "Web page");
+      const html = stripHtmlNoise(rawHtml);
 
       // Simple regex-based HTML parsers for standard items
       const titleMatch = html.match(/<title>(.*?)<\/title>/i);
@@ -411,7 +421,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       const headings: string[] = [];
       const headingMatches = html.matchAll(/<h([1-3])\b[^>]*>(.*?)<\/h\1>/gi);
       for (const match of headingMatches) {
-        const text = match[2].replace(/<[^>]*>/g, "").trim();
+        const text = stripHtmlTags(match[2], "").trim();
         if (text && text.length > 3 && text.length < 120 && !headings.includes(text)) {
           headings.push(text);
         }
@@ -422,7 +432,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       const linkMatches = html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi);
       for (const match of linkMatches) {
         let href = match[1].trim();
-        const text = match[2].replace(/<[^>]*>/g, "").trim();
+        const text = stripHtmlTags(match[2], "").trim();
         
         if (text && text.length > 2 && text.length < 100) {
           if (href.startsWith("/")) {
@@ -441,7 +451,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       const paragraphs: string[] = [];
       const paragraphMatches = html.matchAll(/<p\b[^>]*>(.*?)<\/p>/gi);
       for (const match of paragraphMatches) {
-        const text = match[1].replace(/<[^>]*>/g, "").trim();
+        const text = stripHtmlTags(match[1], "").trim();
         if (text && text.length > 25 && text.length < 600 && !paragraphs.includes(text)) {
           paragraphs.push(text);
         }
@@ -451,7 +461,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       const buttons: string[] = [];
       const buttonMatches = html.matchAll(/<button\b[^>]*>(.*?)<\/button>/gi);
       for (const match of buttonMatches) {
-        const text = match[1].replace(/<[^>]*>/g, "").trim();
+        const text = stripHtmlTags(match[1], "").trim();
         if (text && text.length > 1 && text.length < 60 && !buttons.includes(text)) {
           buttons.push(text);
         }
@@ -467,7 +477,7 @@ export function registerDesktopAndSystemRoutes(app: Express, deps: ServerRoutesD
       });
 
     } catch (err: any) {
-      console.error(`[Proxy Scraper] Error fetching ${req.query.url}:`, err.message);
+      console.error("[Proxy Scraper] Error fetching URL:", String(req.query.url || "").slice(0, 500), err?.message || err);
       res.status(500).json({ error: `Scraper error: ${err.message}` });
     }
   });

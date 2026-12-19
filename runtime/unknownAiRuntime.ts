@@ -9,6 +9,7 @@
  */
 import path from "node:path";
 import express, { type Express, type Request, type Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import type { WebSocket } from "ws";
 import { ActionExecutor } from "../agent/actions/executor";
 import { AuditLog } from "../agent/audit";
@@ -518,6 +519,19 @@ export class UnknownAiRuntime {
       }
     };
 
+    const runtimeReadRateLimiter = rateLimit({
+      windowMs: 60_000,
+      limit: 600,
+      standardHeaders: false,
+      legacyHeaders: false,
+    });
+    const runtimeActionRateLimiter = rateLimit({
+      windowMs: 60_000,
+      limit: 120,
+      standardHeaders: false,
+      legacyHeaders: false,
+    });
+
     app.use("/user-characters", express.static(this.characters.root, { fallthrough: true, index: false, dotfiles: "deny" }));
 
     // models
@@ -609,7 +623,7 @@ export class UnknownAiRuntime {
       supported: process.platform === "win32",
       voices: await listLocalSpeechVoices(req.query?.refresh === "1"),
     })));
-    app.get("/api/voice/local/stt-status", wrap(() => ({
+    app.get("/api/voice/local/stt-status", runtimeReadRateLimiter, wrap(() => ({
       ok: true,
       ...getLocalSttStatus(this.settings.get().voice),
     })));
@@ -744,7 +758,7 @@ export class UnknownAiRuntime {
     // tasks
     app.get("/api/tasks", wrap((req) => this.tasks.list(Number(req.query.limit) || 30).map(publicTaskView)));
     app.get("/api/tasks/recoverable", wrap(() => this.tasks.peekRecoverable().map(publicTaskView)));
-    app.get("/api/tasks/checkpoints", wrap(async () => {
+    app.get("/api/tasks/checkpoints", runtimeReadRateLimiter, wrap(async () => {
       const checkpointStore = getTaskCheckpointStore(this.options.dataDir);
       await checkpointStore.initialize();
       return checkpointStore.listCheckpoints();
@@ -790,7 +804,7 @@ export class UnknownAiRuntime {
       });
       return challenge;
     }));
-    app.post("/api/tasks/:id/approve-step", wrap(async (req) => {
+    app.post("/api/tasks/:id/approve-step", runtimeActionRateLimiter, wrap(async (req) => {
       const id = String(req.params.id);
       const stepId = String(req.body?.stepId || "");
       if (!stepId) throw new Error("stepId is required.");
@@ -956,7 +970,7 @@ export class UnknownAiRuntime {
     app.get("/api/downloads", wrap(() => this.downloads.list()));
 
     // character
-    app.get("/api/characters", wrap(() => this.characters.list()));
+    app.get("/api/characters", runtimeReadRateLimiter, wrap(() => this.characters.list()));
     app.get("/api/characters/:id", wrap((req) => this.characters.get(String(req.params.id))));
     app.patch("/api/characters/:id", wrap((req) => this.characters.update(String(req.params.id), req.body || {})));
     app.delete("/api/characters/:id", wrap(async (req) => ({ ok: await this.characters.remove(String(req.params.id)) })));

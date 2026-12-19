@@ -196,7 +196,9 @@ export function generateBanterResponse(
   assistantName = "Mr. Friday",
 ): { response: string; requiresFollowUp: boolean; browserNavUrl?: string } | null {
   const norm = (input || "").toLowerCase().trim();
-  const normClean = norm.replace(/[?.!,]+$/g, "").trim();
+  let normEnd = norm.length;
+  while (normEnd > 0 && "?.!,".includes(norm[normEnd - 1])) normEnd -= 1;
+  const normClean = norm.slice(0, normEnd).trim();
   const isUnfiltered = settings.mode === "unfiltered_companion";
 
   // 1. "<Name>, are you listening?" / audio clarity check

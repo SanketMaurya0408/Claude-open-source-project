@@ -36,6 +36,27 @@ export interface CommandProcessorDeps {
   assistantName?: string;
 }
 
+function parseClickTarget(input: string): string | null {
+  let rest = input;
+  const wakeMatch = /^hey\s+friday[,;\s]+/i.exec(rest);
+  if (wakeMatch) rest = rest.slice(wakeMatch[0].length);
+  const clickMatch = /^click\s+/i.exec(rest);
+  if (!clickMatch) return null;
+  rest = rest.slice(clickMatch[0].length);
+  const theMatch = /^the\s+/i.exec(rest);
+  if (theMatch) rest = rest.slice(theMatch[0].length);
+  rest = rest.trimEnd();
+  if (rest.length > 6 && rest.toLowerCase().endsWith("button")) {
+    let before = rest.length - 6;
+    if (before > 0 && /\s/.test(rest[before - 1])) {
+      while (before > 0 && /\s/.test(rest[before - 1])) before -= 1;
+      if (before > 0) rest = rest.slice(0, before);
+    }
+  }
+  const label = rest.trim();
+  return label.length > 0 ? label : null;
+}
+
 export class CommandProcessor {
   private apiOrigin: string;
   private onTaskProgress?: (status: string) => void;
@@ -98,12 +119,12 @@ export class CommandProcessor {
     // 1. Phase 3 & 4: Explicit Memory Instructions & Queries
     // "Remember that I prefer Chrome"
     const nameEsc = this.assistantName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const rememberRe = new RegExp(`^(?:(?:hey\\s+)?(?:friday|unknown\s+ai|${nameEsc})[,;\\s]+)?remember(?:\\s+that)?\\s+(.+)$`, "i");
+    const rememberRe = new RegExp(`^(?:(?:hey\\s+)?(?:friday|unknown\\s+ai|${nameEsc})[,;\\s]+)?remember(?:\\s+that)?\\s+(.+)$`, "i");
     const rememberMatch = trimmed.match(rememberRe);
     if (rememberMatch) {
       let fact = rememberMatch[1].trim();
       const hasConsent = /\b(?:with\s+explicit\s+consent|i\s+explicitly\s+authorize|explicitly\s+confirm|with\s+my\s+permission)\b/i.test(trimmed);
-      fact = fact.replace(/\s*(?:with\s+explicit\s+consent|with\s+my\s+permission|explicitly)$/i, "").trim();
+      fact = fact.replace(/(?:with\s+explicit\s+consent|with\s+my\s+permission|explicitly)$/i, "").trim();
 
       let responseSpeech = `Got it. I'll remember that, ${title}.`;
 
@@ -183,7 +204,7 @@ export class CommandProcessor {
     }
 
     // Phase 3: Preference Recall Query: "what is my preferred browser?"
-    if (/\bwhat(?:\s+is|\s+'s)\s+my\s+(?:preferred|favorite)?\s*browser\b/i.test(trimmed)) {
+    if (/\bwhat(?:\s+is|\s+'s)\s+my\s+(?:(?:preferred|favorite)\s+)?browser\b/i.test(trimmed)) {
       let pref = this.memoryStore ? this.memoryStore.resolvePreference("browser") : null;
       if (!pref) {
         try {
@@ -295,9 +316,8 @@ export class CommandProcessor {
     }
 
     // 1.9.5: "Click the Save button" / UI Interaction
-    const clickMatch = trimmed.match(/^(?:hey\s+friday[,;\s]+)?click(?:\s+the)?\s+(.+?)(?:\s+button)?$/i);
-    if (clickMatch) {
-      const targetLabel = clickMatch[1].trim();
+    const targetLabel = parseClickTarget(trimmed);
+    if (targetLabel) {
       const visual = getVisualIntelligenceEngine();
       const element = await visual.findElement(targetLabel);
       if (element) {
@@ -474,7 +494,7 @@ export class CommandProcessor {
     }
 
     // Compound commands: "Open Chrome and search for machine learning news"
-    if (/open\s+.+\s+and\s+search\s+for/i.test(lower) || /search\s+for/i.test(lower)) {
+    if (/search\s+for/i.test(lower)) {
       return isUnfiltered ? "On it, boss." : `Right away, ${title}. Searching on Chrome.`;
     }
 

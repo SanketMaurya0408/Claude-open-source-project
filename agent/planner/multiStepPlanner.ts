@@ -18,6 +18,29 @@ import {
 } from "../planTypes";
 import type { ModelRouter } from "../../models/router";
 
+function hasOrderedMatch(text: string, first: RegExp, second: RegExp): boolean {
+  for (const line of text.split(/\r?\n/)) {
+    const match = first.exec(line);
+    if (match && second.test(line.slice(match.index + match[0].length))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const isPythonMLGoal = (lower: string) =>
+  hasOrderedMatch(lower, /python/, /(?:ml|machine learning|data science|environment)/) ||
+  hasOrderedMatch(lower, /prepare/, /python/);
+
+const isProjectSetupGoal = (lower: string) =>
+  hasOrderedMatch(lower, /(?:scaffold|setup|create|init)/, /(?:project|repo|workspace)/);
+
+const isSystemHealthGoal = (lower: string) =>
+  hasOrderedMatch(lower, /(?:system|pc|computer)/, /(?:diagnostic|health|clean|maintenance|check)/);
+
+const isFileOrganizationGoal = (lower: string) =>
+  hasOrderedMatch(lower, /(?:organize|backup|archive)/, /(?:files?|downloads?|documents?|folder)/);
+
 export class MultiStepPlanner {
   constructor(private readonly router?: ModelRouter) {}
 
@@ -27,10 +50,10 @@ export class MultiStepPlanner {
   public static isMultiStepGoal(goal: string): boolean {
     const lower = (goal || "").toLowerCase().trim();
     return (
-      /python.*(?:ml|machine learning|data science|environment)|prepare.*python/i.test(lower) ||
-      /(?:scaffold|setup|create|init).*(?:project|repo|workspace)/i.test(lower) ||
-      /(?:system|pc|computer).*(?:diagnostic|health|clean|maintenance|check)/i.test(lower) ||
-      /(?:organize|backup|archive).*(?:files?|downloads?|documents?|folder)/i.test(lower) ||
+      isPythonMLGoal(lower) ||
+      isProjectSetupGoal(lower) ||
+      isSystemHealthGoal(lower) ||
+      isFileOrganizationGoal(lower) ||
       /(?:and\s+then|after\s+that|step\s+by\s+step|complete\s+setup|workflow)/i.test(lower)
     );
   }
@@ -43,22 +66,22 @@ export class MultiStepPlanner {
     const lower = trimmedGoal.toLowerCase();
 
     // 1. Python Machine Learning Environment Setup Template
-    if (/python.*(?:ml|machine learning|data science|environment)|prepare.*python/i.test(lower)) {
+    if (isPythonMLGoal(lower)) {
       return this.createPythonMLPlan(trimmedGoal);
     }
 
     // 2. Project Scaffolding & Setup Template
-    if (/(?:scaffold|setup|create|init).*(?:project|repo|workspace)/i.test(lower)) {
+    if (isProjectSetupGoal(lower)) {
       return this.createProjectSetupPlan(trimmedGoal);
     }
 
     // 3. System Diagnostic & Health Cleanup Template
-    if (/(?:system|pc|computer).*(?:diagnostic|health|clean|maintenance|check)/i.test(lower)) {
+    if (isSystemHealthGoal(lower)) {
       return this.createSystemHealthPlan(trimmedGoal);
     }
 
     // 4. File Organization & Backup Template
-    if (/(?:organize|backup|archive).*(?:files?|downloads?|documents?|folder)/i.test(lower)) {
+    if (isFileOrganizationGoal(lower)) {
       return this.createFileOrganizationPlan(trimmedGoal);
     }
 

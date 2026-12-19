@@ -593,7 +593,7 @@ export class PoseEditor {
   private describeGrab(name: string): GrabInfo {
     const entry = this.byName.get(name);
     const slot = entry?.slot ?? '';
-    const pretty = (slot || name).replace(/_/g, ' ').toLowerCase().replace(/^left /, 'left ').replace(/^(.)/, (c) => c.toUpperCase());
+    const pretty = (slot || name).replace(/_/g, ' ').toLowerCase().replace(/^(.)/, (c) => c.toUpperCase());
     if (/^(LEFT|RIGHT)_(HAND|LOWER_ARM)$/.test(slot)) {
       const handle = slot.startsWith('LEFT') ? 'LEFT_HAND' : 'RIGHT_HAND';
       if (this.limbs.has(handle)) return { bone: name, mode: 'ik', handle, label: `${slot.startsWith('LEFT') ? 'Left' : 'Right'} hand — drag to move the arm` };

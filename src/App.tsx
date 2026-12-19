@@ -430,9 +430,9 @@ export default function App() {
     // In Electron desktop environment, the dedicated background voice worker window
     // handles continuous wake-word listening with backgroundThrottling: false.
     // Sync user wake/mic settings with Electron and suppress redundant renderer mic capture.
-    const unknown aiBridge = window.unknownAi;
-    if (unknown aiBridge?.isDesktop) {
-      unknown aiBridge.syncVoiceSettings?.({
+    const unknownAiBridge = window.unknownAi;
+    if (unknownAiBridge?.isDesktop) {
+      unknownAiBridge.syncVoiceSettings?.({
         wakeWordEnabled: settings.wakeWordEnabled,
         alwaysListen: settings.alwaysListen ?? true,
         wakePhrase: settings.wakePhrase || "Hey Friday",

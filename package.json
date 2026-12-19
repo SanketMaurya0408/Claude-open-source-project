@@ -39,6 +39,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "koffi": "^2.16.3",
     "lucide-react": "^0.546.0",
     "mmd-parser": "^1.0.4",
@@ -67,11 +68,30 @@
   },
   "overrides": {
     "tar": "^8.0.2",
+    "glob": "^14.0.6",
     "app-builder-lib": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.8",
+      "@electron/asar": "^4.3.4",
+      "semver": "^7.8.6"
     },
     "@electron/universal": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.8",
+      "@electron/asar": "^4.3.4"
+    },
+    "electron-winstaller": {
+      "@electron/asar": "^4.3.4"
+    },
+    "@babel/core": {
+      "semver": "^6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "^6.3.2"
+    },
+    "@electron/get": {
+      "semver": "^7.8.6"
+    },
+    "simple-update-notifier": {
+      "semver": "^7.8.6"
     }
   }
 }

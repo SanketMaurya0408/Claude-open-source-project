@@ -133,14 +133,18 @@ function splitMarkdownRow(line: string): string[] {
   return cells;
 }
 
+const CATALOGUE_ENTITIES: Record<string, string> = {
+  amp: "&",
+  quot: '"',
+  "#39": "'",
+};
+
 function cleanText(value: string): string {
   return value
     .replace(/`/g, "")
     .replace(/\\\|/g, "|")
     .replace(/<br\s*\/?\s*>/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/&(amp|quot|#39);/gi, (_, entity: string) => CATALOGUE_ENTITIES[entity.toLowerCase()] ?? _)
     .replace(/\s+/g, " ")
     .trim();
 }
